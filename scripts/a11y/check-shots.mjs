@@ -10,11 +10,14 @@
    Fails on:
      · a page JS error (console.error or pageerror) at any matrix cell
      · horizontal overflow: documentElement/body scrollWidth - clientWidth > 1px
+     · the wiki category + secondary tab rows leaving the shared sticky bar
+       at the middle and bottom of a real document scroll
      · a capture that is missing or suspiciously small (a blank page compresses
        to almost nothing, so size is the cheap "did it paint" assertion)
 
-   The job is artifact-only: it records what shipped, it does not pixel-diff
-   against a reference. That blind spot is stated in design-system/verification.md.
+   The job captures artifacts and asserts the wiki's sticky tab geometry; it
+   does not pixel-diff against a reference. That blind spot is stated in
+   design-system/verification.md.
 
    Serves on an ephemeral loopback port via the shared helper — never 5173.
    ========================================================================== */
@@ -45,6 +48,70 @@ export const SHOT_MATRIX = [
 
 const MIN_BYTES = 5 * 1024;
 const OVERFLOW_TOLERANCE = 1;
+
+/* A screenshot proves paint, not pinning. Drive the real document scroller and
+   compare viewport-relative rects at top/middle/bottom; the shared .ds-stick
+   must contain both wiki tab rows once the hero has scrolled past. */
+async function measureWikiNavigation(page) {
+  const sample = async (name, target) => {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), target);
+    await settle(page);
+    return page.evaluate((point) => {
+      const rect = (selector) => {
+        const el = document.querySelector(selector);
+        if (!el || getComputedStyle(el).display === 'none') return null;
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, height: r.height };
+      };
+      return {
+        point,
+        scrollY: window.scrollY,
+        stick: rect('.ds-stick'),
+        categories: rect('#steps'),
+        secondary: rect('#tabs'),
+      };
+    }, name);
+  };
+
+  const height = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  const samples = [
+    await sample('top', 0),
+    await sample('mid', Math.round(height / 2)),
+    await sample('bottom', height),
+  ];
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await settle(page);
+  return samples;
+}
+
+function navigationFailures(cell, samples) {
+  const failures = [];
+  const stuck = samples.slice(1);
+  for (const sample of stuck) {
+    if (!sample.stick || !sample.categories) {
+      failures.push({ id: cell.id, kind: 'sticky-navigation', detail: `${sample.point}: shared sticky bar or category row is missing` });
+      continue;
+    }
+    if (Math.abs(sample.stick.top) > OVERFLOW_TOLERANCE) {
+      failures.push({ id: cell.id, kind: 'sticky-navigation', detail: `${sample.point}: .ds-stick top=${sample.stick.top}px` });
+    }
+    for (const [name, row] of [['categories', sample.categories], ['secondary', sample.secondary]]) {
+      if (!row) continue;
+      if (row.top < sample.stick.top - OVERFLOW_TOLERANCE || row.bottom > sample.stick.bottom + OVERFLOW_TOLERANCE) {
+        failures.push({ id: cell.id, kind: 'sticky-navigation', detail: `${sample.point}: ${name} ${row.top}..${row.bottom}px escaped sticky bar ${sample.stick.top}..${sample.stick.bottom}px` });
+      }
+    }
+  }
+  const first = stuck[0];
+  const last = stuck[1];
+  for (const name of ['categories', 'secondary']) {
+    if (!first[name] || !last[name]) continue;
+    if (Math.abs(first[name].top - last[name].top) > OVERFLOW_TOLERANCE) {
+      failures.push({ id: cell.id, kind: 'sticky-navigation', detail: `${name} moved ${first[name].top}→${last[name].top}px between mid and bottom` });
+    }
+  }
+  return failures;
+}
 
 async function main(argv) {
   const opts = { root: ROOT, out: path.join(ROOT, 'artifacts', 'shots'), only: null };
@@ -86,6 +153,9 @@ async function main(argv) {
         await page.evaluate(() => document.fonts.ready);
         await settle(page);
 
+        const navigation = cell.file === 'index.html' ? await measureWikiNavigation(page) : null;
+        if (navigation) failures.push(...navigationFailures(cell, navigation));
+
         const metrics = await page.evaluate(() => {
           const doc = document.documentElement;
           const body = document.body;
@@ -118,7 +188,7 @@ async function main(argv) {
           failures.push({ id: cell.id, kind: 'capture', detail: `PNG is ${size} bytes — did the page paint?` });
         }
 
-        records.push({ id: cell.id, file: cell.file, theme: cell.theme, ...metrics, bytes: size, jsErrors: js.length });
+        records.push({ id: cell.id, file: cell.file, theme: cell.theme, ...metrics, bytes: size, jsErrors: js.length, ...(navigation ? { navigation } : {}) });
         console.log(
           `${cell.id.padEnd(20)} ${String(metrics.width).padStart(4)}px  ` +
             `h=${String(metrics.height).padStart(5)}  overflow=${metrics.overflow}px  ` +

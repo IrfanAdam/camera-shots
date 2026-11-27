@@ -95,14 +95,14 @@ p{font-size:var(--typography-size-body);color:var(--body)}.ad{margin-top:var(--s
    under overflow, never wrapping); #tabs is the secondary pill row (wraps,
    never scrolls on desktop). The underline tab carries the selected mark, so
    no page-local fill is needed. */
-/* the parent row sticks via the shared tab-only bar (design-system/shell.css
-   §S4 `.ds-stick` + §S2 `.ds-tabbar` + §S3 `.ds-smenu`) below the static hero —
-   the same composition pitch and the DS gallery use: the underline parent
+/* the parent + secondary rows stick as one navigation composition via the
+   shared tab-only bar (design-system/shell.css §S4 `.ds-stick` + §S2
+   `.ds-tabbar` + §S3 `.ds-smenu`) below the static hero. The underline parent
    tablist takes the free axis (and scrolls it on a phone, full labels, never
-   shrinking), the Surfaces menu keeps its own width at the inline end so the
-   cross-surface jump stays reachable on scroll. No page-local sticky: the bar
-   geometry and the stuck transition come from the shell; this only keeps the
-   row's own vertical breathing and the no-shrink rule the DS tabbar uses. */
+   shrinking), the Surfaces menu keeps its own width at the inline end, and
+   the pill row sits below both inside the same stuck ground. No page-local
+   sticky: the bar geometry and the stuck transition come from the shell;
+   this only keeps the rows' vertical breathing and the no-shrink rule. */
 .w-tabbar>#steps{margin-block:var(--spacing-sm) var(--spacing-6)}
 .w-tabbar .ds-tab{flex:0 0 auto}
 #tabs{margin-block:0 var(--spacing-md)}
@@ -169,12 +169,12 @@ footer{margin:var(--spacing-xl) 0 var(--spacing-md);color:var(--mut);font-size:v
 <div class="ds-stick">
 <div class="ds-shell">
 <div class="w-tabbar ds-tabbar"><div class="ds-tabs" id="steps" data-variant="underline" role="tablist" aria-label="Categories"></div><div class="ds-smenu"><button class="ds-btn ds-smenu__btn" type="button" data-ds-menu-trigger aria-controls="w-stick-surfaces-menu" aria-expanded="false" aria-haspopup="menu"><span class="ds-btn__label">Wiki</span><svg aria-hidden="true" focusable="false"><use href="design-system/icons.svg#ds-icon-chevron-down"></use></svg></button><div class="ds-menu" id="w-stick-surfaces-menu" role="menu" aria-label="Surfaces" hidden><a class="ds-menu__item" role="menuitem" href="index.html" aria-current="page">Wiki</a><a class="ds-menu__item" role="menuitem" href="pitch.html">Pitch</a><a class="ds-menu__item" role="menuitem" href="engine.html">Engine</a><a class="ds-menu__item" role="menuitem" href="design-system/index.html">Design System</a></div></div></div>
+<div class="ds-tabs" id="tabs" data-variant="pill"></div>
 </div>
 </div>
 <div class="page__main ds-shell">
 <main id="main" tabindex="-1">
 <p class="blurb" id="blurb"></p>
-<div class="ds-tabs" id="tabs" data-variant="pill"></div>
 <!-- ENTRIES nav lives inside the panel region, under the tab rows:
      one .w-panelbody grid (rail + card panel), the gallery pattern -->
 <div class="w-panelbody">

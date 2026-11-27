@@ -15,7 +15,8 @@ name: DS gate
 #                   (Phase 6 Task 39; was advisory, now blocking.)
 #   shots         — 12 screenshots (4 pages x 1440/390, both schemes where the
 #                   surface declares one), uploaded as artifacts. Fails on a page
-#                   JS error, horizontal overflow > 1px, or a blank capture.
+#                   JS error, horizontal overflow > 1px, a blank capture, or the
+#                   wiki tab rows escaping their sticky bar at mid/bottom scroll.
 #                   (Phase 6 Task 39.)
 #
 # Contract, disabled-rule list and known debt: design-system/verification.md.
@@ -218,8 +219,9 @@ jobs:
       # 12 cells: index.html light+dark at 1440 and 390, the gallery light+dark
       # at 1440 and 390, pitch and engine at 1440 and 390. Serves on an
       # ephemeral loopback port through scripts/a11y/lib/server.mjs — never
-      # 5173. Fails on a page JS error, horizontal overflow > 1px, or a capture
-      # under 5KB (a page that did not paint). Artifact-only: no pixel diff.
+      # 5173. Fails on a page JS error, horizontal overflow > 1px, a capture
+      # under 5KB, or either wiki tab row leaving .ds-stick at mid/bottom.
+      # Artifact upload plus geometry assertions; no pixel diff.
       - name: Capture the matrix
         run: node scripts/a11y/check-shots.mjs
 

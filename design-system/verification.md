@@ -22,7 +22,7 @@ install nothing. Run them from the repo root.
 | 9 | `node scripts/check-axe.mjs` | `a11y-browser` | axe-core 4.10.3 over 9 surface runs, 0 serious/critical |
 | 10 | `node scripts/check-keyboard.mjs` | `a11y-browser` | tabs / dialog / menu driven with real key events, no page error |
 | 11 | `scripts/a11y/node_modules/.bin/html-validate --config scripts/htmlvalidate.config.json index.html pitch.html engine.html design-system/index.html` | `html-validate` | 16 curated structural rules over the four pages |
-| 12 | `node scripts/a11y/check-shots.mjs` | `shots` | 12 captures, 0 page JS errors, 0 horizontal overflow > 1px, no blank frame |
+| 12 | `node scripts/a11y/check-shots.mjs` | `shots` | 12 captures, 0 page JS errors, 0 horizontal overflow > 1px, no blank frame; both wiki tab rows stay inside `.ds-stick` at mid/bottom scroll |
 
 `html-validate` and `shots` are blocking; both are report/artifact jobs with a
 narrow assertion surface, and their limits are listed under [Blind spots](#blind-spots).
@@ -148,7 +148,11 @@ Every new gate was falsified once and restored:
 ### Screenshot matrix (`scripts/a11y/check-shots.mjs`)
 
 12 cells, full-page PNGs plus `manifest.json` in `artifacts/shots/`, uploaded as
-the `ds-shots` artifact (14-day retention). `artifacts/` is gitignored.
+the `ds-shots` artifact (14-day retention). `artifacts/` is gitignored. The four
+wiki cells also drive the real document scroller to top/middle/bottom and assert
+that `#steps` and `#tabs` stay inside `.ds-stick` once the hero has scrolled past;
+those rect measurements are recorded in the manifest before the capture returns
+to the page top.
 
 | Surface | 1440 | 390 |
 |---|---|---|
@@ -158,8 +162,9 @@ the `ds-shots` artifact (14-day retention). `artifacts/` is gitignored.
 | `design-system/index.html` | light, dark | light, dark |
 
 Fails on a page JS error (console.error / pageerror, network noise excluded),
-`scrollWidth - clientWidth > 1` on `documentElement` or `body`, or a PNG under
-5KB (did it paint). Serves on an ephemeral loopback port through
+`scrollWidth - clientWidth > 1` on `documentElement` or `body`, a PNG under
+5KB (did it paint), or either wiki tab row escaping the shared sticky bar at
+middle/bottom scroll. Serves on an ephemeral loopback port through
 `scripts/a11y/lib/server.mjs` — never 5173. Local runtime at HEAD is ~6s.
 
 ## Blind spots
@@ -187,11 +192,12 @@ Read this list before quoting a green run as a guarantee.
 7. **Only counts and anchors are machine-checked in docs.** A prose sentence can
    be wrong while `check-doc-counts` is green; it validates "189 keys, 20 groups",
    gallery totals, group tags, and nothing else.
-8. **Screenshots are artifacts, not assertions.** `shots` proves the page loaded,
-   painted, threw no JS error and does not overflow horizontally at 1440/390. It
-   does **not** pixel-diff against a reference, so a colour, spacing or z-order
-   regression inside the viewport passes. Visual judgement still needs a human
-   with the PNGs.
+8. **Screenshots are not pixel-diffs.** `shots` proves the page loaded,
+   painted, threw no JS error, does not overflow horizontally at 1440/390, and
+   keeps both wiki tab rows inside the shared sticky bar at mid/bottom scroll.
+   It does **not** pixel-diff against a reference, so a colour, spacing or
+   z-order regression inside the viewport passes. Visual judgement still needs
+   a human with the PNGs.
 9. **Reduced motion is collapsed at the source** (`base.css:148` zeroes every
    duration token) but page-local guards vary in coverage; uneven coverage is
    tracked as D-23 in `audit-checklist.md`, not enforced.
