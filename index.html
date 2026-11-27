@@ -41,7 +41,7 @@ a:hover{color:var(--ink);text-decoration-color:var(--acc)}
    branch (components.css §21). */
 .w-panelbody>.ds-rail,.w-panelbody>.ds-rail[hidden]{position:sticky;inset-block-start:5rem;inset-block-end:auto;inset-inline:auto;transform:none;z-index:auto;transition:none;display:flex;align-self:start;inline-size:var(--layout-rail);block-size:auto;max-block-size:calc(100dvh - 5rem - var(--spacing-lg));padding-block-start:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:transparent;border-inline-end-color:var(--rule)}
 /* the drawer's own close control has nothing to dismiss in a static column */
-.w-panelbody>.ds-rail .ds-navclose{display:none}
+.w-panelbody>.ds-rail:not([data-ds-nav-mode="drawer"]) .ds-navclose{display:none}
 /* head: the common DS mast pattern (design-system/index.html .masthead:
    kicker/title/lede + meta row) — same structure, same token values, wiki
    aliases. Wiki content unchanged: byline→kicker, sub→lede. */

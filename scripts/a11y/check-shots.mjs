@@ -59,7 +59,8 @@ async function measureWikiNavigation(page) {
     return page.evaluate((point) => {
       const rect = (selector) => {
         const el = document.querySelector(selector);
-        if (!el || getComputedStyle(el).display === 'none') return null;
+        if (!el) return null;
+        if (getComputedStyle(el).display === 'none') return { hidden: true };
         const r = el.getBoundingClientRect();
         return { top: r.top, bottom: r.bottom, height: r.height };
       };
@@ -95,8 +96,11 @@ function navigationFailures(cell, samples) {
     if (Math.abs(sample.stick.top) > OVERFLOW_TOLERANCE) {
       failures.push({ id: cell.id, kind: 'sticky-navigation', detail: `${sample.point}: .ds-stick top=${sample.stick.top}px` });
     }
+    if (sample.secondary === null) {
+      failures.push({ id: cell.id, kind: 'missing-row', detail: `${sample.point}: secondary tab row is missing` });
+    }
     for (const [name, row] of [['categories', sample.categories], ['secondary', sample.secondary]]) {
-      if (!row) continue;
+      if (!row || row.hidden) continue;
       if (row.top < sample.stick.top - OVERFLOW_TOLERANCE || row.bottom > sample.stick.bottom + OVERFLOW_TOLERANCE) {
         failures.push({ id: cell.id, kind: 'sticky-navigation', detail: `${sample.point}: ${name} ${row.top}..${row.bottom}px escaped sticky bar ${sample.stick.top}..${sample.stick.bottom}px` });
       }
@@ -106,6 +110,7 @@ function navigationFailures(cell, samples) {
   const last = stuck[1];
   for (const name of ['categories', 'secondary']) {
     if (!first[name] || !last[name]) continue;
+    if (first[name].hidden || last[name].hidden) continue;
     if (Math.abs(first[name].top - last[name].top) > OVERFLOW_TOLERANCE) {
       failures.push({ id: cell.id, kind: 'sticky-navigation', detail: `${name} moved ${first[name].top}→${last[name].top}px between mid and bottom` });
     }
