@@ -14,12 +14,12 @@ Surfaces: `index.html` · `pitch.html` · `engine.html` · `design-system/index.
 | tokens defined | 187 |
 | tokens with a product ref | 155 |
 | tokens with no product ref | 32 |
-| custom-property refs | 3009 |
-| … token / role-var `--ds-*` / local / canvas read | 2097 / 182 / 668 / 62 |
-| … local split: component `--_*` / page alias | 31 / 637 |
+| custom-property refs | 2982 |
+| … token / role-var `--ds-*` / local / canvas read | 2079 / 182 / 659 / 62 |
+| … local split: component `--_*` / page alias | 31 / 628 |
 | component records | 43 (34 styled in components.css) |
-| component instances | 1149 (211 product, 938 gallery) |
-| … authored in JS (flagged dynamic) | 39 |
+| component instances | 1160 (222 product, 938 gallery) |
+| … authored in JS (flagged dynamic) | 38 |
 | numbered blocks | 21 (16 with a product instance) |
 
 ## Tokens with no product reference (32)
@@ -60,22 +60,22 @@ Structural and utility records with no product instance: `.ds-icon` (56 gallery)
 
 ### wiki — `index.html` (read)
 
-39 component instances, 254 custom-property refs in the page source, 56 tokens named by the page and by stylesheets only it loads (56 direct, 0 from its own sheets).
+51 component instances, 253 custom-property refs in the page source, 56 tokens named by the page and by stylesheets only it loads (56 direct, 0 from its own sheets).
 
 | component | instances | share of surface |
 |---|---|---|
-| `.ds-btn` | 6 | 15% |
-| `.ds-menu` | 5 | 13% |
-| `.ds-rail` | 4 | 10% |
-| `.ds-sr-only` | 4 | 10% |
-| `.ds-copy` | 2 | 5% |
-| `.ds-nav-item` | 2 | 5% |
-| `.ds-pager` | 2 | 5% |
-| `.ds-shell` | 2 | 5% |
-| `.ds-smenu` | 2 | 5% |
-| `.ds-tab` | 2 | 5% |
+| `.ds-menu` | 10 | 20% |
+| `.ds-btn` | 8 | 16% |
+| `.ds-rail` | 4 | 8% |
+| `.ds-smenu` | 4 | 8% |
+| `.ds-sr-only` | 4 | 8% |
+| `.ds-shell` | 3 | 6% |
+| `.ds-copy` | 2 | 4% |
+| `.ds-nav-item` | 2 | 4% |
+| `.ds-pager` | 2 | 4% |
+| `.ds-tab` | 2 | 4% |
 
-Showing 10 of 17 components.
+Showing 10 of 19 components.
 
 ### pitch — `pitch.html` (persuade)
 
@@ -98,12 +98,12 @@ Showing 10 of 11 components.
 
 ### engine — `engine.html` (operate)
 
-79 component instances, 953 custom-property refs in the page source, 94 tokens named by the page and by stylesheets only it loads (94 direct, 10 from its own sheets).
+78 component instances, 927 custom-property refs in the page source, 94 tokens named by the page and by stylesheets only it loads (94 direct, 10 from its own sheets).
 
 | component | instances | share of surface |
 |---|---|---|
-| `.ds-btn` | 31 | 39% |
-| `.ds-menu` | 18 | 23% |
+| `.ds-btn` | 31 | 40% |
+| `.ds-menu` | 17 | 22% |
 | `.ds-tab` | 7 | 9% |
 | `.ds-switch` | 6 | 8% |
 | `.ds-dialog` | 4 | 5% |
