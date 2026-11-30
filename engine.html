@@ -284,8 +284,10 @@ header h1{font-size:var(--typography-size-lede);letter-spacing:-.01em}
 #editPanel .tok select:hover{border-color:var(--color-engine-text-secondary);cursor:pointer}
 #editPanel .tok select:focus{border-color:var(--ink)}
 #editPanel .tdesc{color:var(--mut);font-size:var(--typography-size-timecode);line-height:var(--line-height-normal);margin:0 0 var(--spacing-2xs) 118px} /* lint-allow: 118px label indent aligns to the field column, not the rhythm */
-#editPanel .tchip{flex:none;align-self:center;font-size:var(--typography-size-eyebrow);font-weight:var(--weight-bold);letter-spacing:.04em;color:var(--ink);background:var(--color-engine-surface-2);border:var(--border-width-hairline) solid var(--border);border-radius:var(--radius-pill);padding:1px var(--spacing-xs);line-height:1.6;white-space:nowrap;cursor:default} /* lint-allow: 1px chip inset is an optical hairline; no 2px step exists */
-#editPanel .tchip[hidden]{display:none}
+/* the prompt-editor token code chip is the shared static pill chip
+   (.ds-chip[data-variant="pill"][data-state~="static"], components.css §6);
+   the pill box itself is never restated here — the page only drops the
+   control floor (see #editPanel .ds-chip below) so it stays a detail. */
 #editPanel .flab{display:block;font-size:var(--typography-size-meta);color:var(--mut);line-height:1.5;margin:0}
 #editPanel .subh{font-size:var(--typography-size-timecode);text-transform:uppercase;letter-spacing:.05em;color:var(--mut);line-height:1.5;margin:var(--spacing-sm) 0 var(--spacing-2xs)}
 #editPanel .tin{display:block;width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:var(--border-width-hairline) solid var(--border);border-radius:var(--radius-xs);padding:var(--spacing-xs) var(--spacing-sm);font:inherit;font-size:var(--typography-size-small);line-height:1.5;min-height:var(--touch-min);margin:0;cursor:pointer;transition:border-color var(--motion-duration-tab) var(--motion-easing-out),background var(--motion-duration-tab) var(--motion-easing-out)}
@@ -456,17 +458,14 @@ input.tin.tin-pilled{color:transparent !important}
 /* the prompt-editor token code chip is a 14px pill, not a 40px control */
 #editPanel .ds-chip{min-block-size:auto}
 /* --------------------------------------------------------------------------
-   Engine tabbar (DS consistency). One sticky row on top of the stage: the
-   underline parent tablist for the five views on the DS content axis, and the
-   persistent Surfaces menu pinned at the inline end so it stays reachable
-   after the rail foot scrolls away. The bar is full-bleed; only the inner row
-   is capped at the shared shell axis (design-system/shell.css `.ds-shell` +
-   `.ds-tabbar` from shell.css --ds-shell-max).
-   The canvas below stays full-bleed — it is the operational surface, not
-   content. No @media here: the tablist scrolls on a phone exactly like the
-   DS .g-tabbar strip, and the menu keeps its own width at the row end.
+   Engine tabbar (DS consistency). The one sticky row on top of the stage:
+   geometry lives in the shared shell (design-system/shell.css §S5
+   `.eng-tabbar`); this only keeps the full-bleed posture (inner row capped
+   at the shell axis) and the nowrap tabs. The canvas below stays
+   full-bleed — it is the operational surface, not content. No @media here:
+   the tablist scrolls on a phone exactly like the DS .g-tabbar strip, and
+   the menu keeps its own width at the row end.
    -------------------------------------------------------------------------- */
-.eng-tabbar{position:sticky;top:0;z-index:var(--z-sticky);background:var(--panel);border-bottom:var(--border-width-hairline) solid var(--border)}
 .eng-tabbar__row{width:100%;padding-block:var(--spacing-sm)}
 .eng-tabbar .ds-tab{white-space:nowrap}
 /* engine Surfaces menu: the shared shell menu (design-system/shell.css
@@ -2151,7 +2150,7 @@ const TEXT_LABELS={descriptor:'Subject descriptor',expression:'Expression',wardr
 function pmFieldTok(host,tid){const f=tokVal(tid);if(!f||!isTokOn(tid))return;const ps=pmTarget.promptState||{};const idxs=allowedValues(tid);if(!idxs.length)return;
  const row=document.createElement('div');row.className='tok';const sp=document.createElement('span');sp.textContent=f.tok.label;sp.title=f.tok.desc||f.tok.label;row.appendChild(sp);
  let cur=(ps.sels&&ps.sels[tid]!=null)?+ps.sels[tid]:(+f.tok.sel||0);if(idxs.indexOf(cur)<0)cur=idxs[0];
- const chip=document.createElement('span');chip.className='tchip ds-chip';chip.dataset.chip=tid;const code0=codeFor(tid,cur);chip.hidden=!code0;chip.textContent=code0||'';if(code0)chip.title=String(f.tok.values[cur]||'');row.appendChild(chip);
+ const chip=document.createElement('span');chip.className='ds-chip';chip.dataset.variant='pill';chip.dataset.state='static';chip.dataset.chip=tid;const code0=codeFor(tid,cur);chip.hidden=!code0;chip.textContent=code0||'';if(code0)chip.title=String(f.tok.values[cur]||'');row.appendChild(chip);
  const sel=document.createElement('select');sel.dataset.k=tid;idxs.forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=optLabel(tid,i);sel.appendChild(o)});
  sel.value=cur;
  sel.onchange=()=>{snap();pmTarget.promptState.sels[tid]=+sel.value;persist();const c=codeFor(tid,+sel.value);chip.hidden=!c;chip.textContent=c||'';chip.title=c?String(f.tok.values[+sel.value]||''):'';renderPmOut();renderPromptPreview(pmTarget)};row.appendChild(sel);host.appendChild(row)}

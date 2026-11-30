@@ -118,6 +118,13 @@ jobs:
       - name: Target sizes (40px floor, compact exemption)
         run: node scripts/check-targets.mjs
 
+      # Surfaces inherit, never fork: no position:sticky, is-stuck listener,
+      # .ds-tabbar margin, or .pill/.dpill/.tchip outside shell.css /
+      # components.js / components.css. Static: no browser, no server.
+      # Currently red on real forks — see the gate header for baselines.
+      - name: Shared-reuse forks (sticky/stuck/tabbar/pill)
+        run: node scripts/a11y/check-shared-reuse.mjs
+
   a11y-browser:
     name: axe + keyboard (headless Chrome)
     runs-on: ubuntu-latest

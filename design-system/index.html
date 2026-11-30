@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="tokens.css?v=2.2.0">
 <!-- the gallery is the only page that opts into the component layer in Phase 2 -->
 <link rel="stylesheet" href="base.css?v=2.2.0">
-<link rel="stylesheet" href="components.css?v=2.2.0">
+<link rel="stylesheet" href="components.css?v=2.2.2">
 <style>
 /* ---------- gallery chrome: pitch shell, token-fed ----------
    The page shell is pitch-locked (one language across the four surfaces).
@@ -484,12 +484,12 @@ footer code{color:var(--g-ink)}
 /* tab-section rhythm — the wiki pattern (index.html .w-tabbar > #steps +
    #tabs): the underline parent row carries the row's vertical breathing; the
    row's hairline divider is the shared underline variant's own border
-   (components.css §5), so no page-local rule is drawn.
+   (components.css §5), so no page-local rule is drawn. The underline row
+   carries the row's vertical breathing from the shared shell (shell.css §S6).
    The secondary pill row below it is the Components family filter — visible
    only while the Components panel is active (the page script toggles its
    hidden), wrapping like wiki #tabs; [hidden] needs the explicit rule
    because .ds-tabs ships display:flex, which beats the UA hide. */
-.g-tabbar>.ds-tabs[data-variant="underline"]{margin-block:var(--spacing-sm) var(--spacing-6)}
 #spec-subtabs{margin-block:var(--spacing-sm) var(--spacing-sm)}
 /* Tight tail below the pills: one small step so the Components panel starts
    close under the filter row. Token-composed, no new values. When the filter
@@ -568,7 +568,7 @@ footer code{color:var(--g-ink)}
 <link rel="stylesheet" href="pitch-shell.css?v=2.2.0">
 <link rel="stylesheet" href="gallery-pitch.css?v=2.2.0">
 <link rel="stylesheet" href="gallery-workbench.css?v=2.2.0">
-<link rel="stylesheet" href="shell.css?v=2.2.0">
+<link rel="stylesheet" href="shell.css?v=2.2.2">
 <script src="gallery-workbench.js?v=2.2.0" defer></script>
 <script src="gallery-specimens.js?v=2.2.0" defer></script>
 </head>
@@ -2644,7 +2644,7 @@ footer code{color:var(--g-ink)}
 
 <!-- the component behaviours; the gallery opts out of auto-init (data-ds-manual)
      so the static specimens are never rewritten by Overlay/Tabs/MenuButton -->
-<script src="components.js?v=2.2.0"></script>
+<script src="components.js?v=2.2.2"></script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -3256,23 +3256,10 @@ footer code{color:var(--g-ink)}
     DS.menu(surfacesTrigger, surfacesPanel);
   }
 
-  /* shared sticky-header stuck state (design-system/shell.css §S4): the bar
-     the tab-only bar starts transparent and borderless below the static
-     hero; past the top it condenses (translucent ground + hairline),
-     transitioned by the shell. rAF-throttled scroll read, no layout work. */
-  (function () {
-    var bar = document.querySelector('.ds-stick');
-    if (!bar) return;
-    var tick = false;
-    function set() {
-      tick = false;
-      bar.classList.toggle('is-stuck', window.scrollY > 0);
-    }
-    set();
-    window.addEventListener('scroll', function () {
-      if (!tick) { tick = true; requestAnimationFrame(set); }
-    }, { passive: true });
-  })();
+  /* sticky-header stuck state is the shared stick module's job
+     (components.js self-boots it for every .ds-stick: transparent and
+     borderless below the static hero, condensed via shell.css §S4 past the
+     top). The menu/CTA hide-until-stuck rules above react to that class. */
 
   /* per-component theme switchers: the real segmented control styled as a
      tablist (role=tablist on .ds-segmented, role=tab on each

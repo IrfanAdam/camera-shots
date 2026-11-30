@@ -728,40 +728,15 @@ html[data-ds-shell="pitch"] .spec-ledger__list li {
     min-inline-size: 0;
   }
 
-  /* the in-panel rail parks under the tabbar and scrolls inside its own cell:
-     `position:sticky` + `align-self:start` keep it a content-height grid item
-     (never the 100dvh page column §20 ships), and the capped block size with
-     its own overflow means a 20-link list scrolls internally instead of
-     overlaying the content. Its block-start padding is dropped too, so the
-     "Sections" label sits on the content's top edge instead of 20px under it.
-
-     This is unconditional on purpose: it also overrides a `drawer` stamp that
-     survived a breakpoint change (`position:fixed`, `translateX(-100%)`,
-     viewport-sized, `hidden`/`inert` — components.css §21). Above the breakpoint
-     the panel rail IS this grid's first cell, so the stamp must not paint it
-     over the content or leave the column empty. healRail() in the page script
-     then tears the stale drawer state down through DS.nav's own toStatic(). */
-  html[data-ds-shell="pitch"] .g-panelbody > .ds-rail,
-  html[data-ds-shell="pitch"] .g-panelbody > .ds-rail[hidden] {
-    position: sticky;
-    inset-block-start: var(--g-anchor-offset);
-    inset-block-end: auto;
-    inset-inline: auto;
-    transform: none;
-    z-index: auto;
-    transition: none;
-    display: flex;
-    align-self: start;
-    inline-size: var(--layout-rail);
-    block-size: auto;
-    max-block-size: calc(100dvh - var(--g-anchor-offset) - var(--spacing-lg));
-    padding-block-start: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    background: transparent;
-    border-inline-end-color: var(--ds-rule);
-  }
+  /* the in-panel rail parks under the tabbar and scrolls inside its own
+     cell — geometry lives in the shared shell (shell.css §S5). Unconditional
+     on purpose: it also overrides a `drawer` stamp that survived a
+     breakpoint change (`position:fixed`, `translateX(-100%)`,
+     viewport-sized, `hidden`/`inert` — components.css §21). Above the
+     breakpoint the panel rail IS this grid's first cell, so the stamp must
+     not paint it over the content or leave the column empty. healRail() in
+     the page script then tears the stale drawer state down through DS.nav's
+     own toStatic(). */
 
   /* the drawer's own close control has nothing to dismiss in a static column */
   html[data-ds-shell="pitch"] .g-panelbody > .ds-rail .ds-navclose {

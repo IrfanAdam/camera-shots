@@ -6,7 +6,7 @@
    CONTRACT
    --------
    Blocks (22; 18 from recon D2 + ds-copy + ds-rail + ds-nav + ds-launch)
-     .ds-btn                    [data-variant=primary|ghost|danger]
+     .ds-btn                    [data-variant=primary|ghost|danger|drawer]
                                 [data-size=xs|tall|compact] [data-armed]
                                 [data-loading] .ds-btn__label
      .ds-icon-btn               [data-variant=circle]
@@ -15,7 +15,8 @@
      .ds-switch  __input  __track  __label      (real <input type=checkbox>)
      .ds-tabs   .ds-tab  .ds-tabpanel           [data-variant=pill|underline|rail]
                                                 pill = default; underline/rail = legacy
-     .ds-chip                   [data-variant=pill] .ds-chip__count
+     .ds-chip                   [data-variant=pill] [data-state~=static]
+                                .ds-chip__count [hidden]
      .ds-badge                  [data-variant=success|info|warning|danger|neutral|outline]
      .ds-card   .ds-card__head  .ds-card__meta  .ds-card__eyebrow
                                 [data-variant=accent]
@@ -176,6 +177,28 @@
   background:var(--ds-danger);
   border-color:var(--ds-danger);
   color:var(--color-primitive-black);
+}
+/* DRAWER — the drawer-header action (pitch fund/plan "Export .md"): a small
+   quiet button that lives on drawer chrome. Successor to the page-local
+   `.dpill` fork: eyebrow/medium ink on transparent, hairline rule, xs radius.
+   Sizing rides --_ctl-h (compact step) so density + [data-ds-compact] keep
+   working; the 40/44px floor arrives from base.css §6/§8, same as every
+   other button — no page-local touch lift. */
+.ds-btn[data-variant="drawer"]{
+  --_ctl-h:var(--control-height-compact);
+  gap:var(--spacing-6);
+  padding-inline:var(--spacing-sm);
+  font-size:var(--typography-size-eyebrow);
+  font-weight:var(--weight-medium);
+  color:var(--ds-muted);
+  background:transparent;
+  border-color:var(--ds-rule);
+}
+.ds-btn[data-variant="drawer"] svg{flex:none;display:block}
+.ds-btn[data-variant="drawer"]:is(:hover,[data-state~="hover"]){
+  color:var(--ds-ink);
+  border-color:var(--ds-rule-strong);
+  background:var(--ds-surface-alt);
 }
 /* target-floor opt-out, component side. base.css §6/§8 exempt any control
    carrying [data-ds-compact] from the 40/44px floor; a .ds- component has its
@@ -446,6 +469,7 @@
   font-size:var(--typography-size-meta);
   font-weight:var(--weight-medium);
   text-align:start;
+  text-decoration:none;
 }
 .ds-tabs[data-variant="pill"] .ds-tab:is(:hover,[data-state~="hover"]){
   background:var(--ds-surface-alt);
@@ -662,6 +686,22 @@
 }
 .ds-chip:is([aria-pressed="true"],[data-state~="pressed"]) .ds-chip__count{color:var(--ds-on-accent)}
 .ds-chip[data-variant="pill"]{border-radius:var(--radius-pill)}
+/* STATIC — non-interactive detail chip (engine prompt-editor token code).
+   Successor to the page-local `.tchip` fork: eyebrow/bold on surface-alt,
+   pill radius, never a control (no min-block, default cursor). */
+.ds-chip[data-variant="pill"][data-state~="static"]{
+  flex:none;
+  white-space:nowrap;
+  cursor:default;
+  font-size:var(--typography-size-eyebrow);
+  font-weight:var(--weight-bold);
+  letter-spacing:.04em;
+  line-height:1.6;
+  color:var(--ds-ink);
+  background:var(--ds-surface-alt);
+  padding:var(--spacing-2) var(--spacing-xs);
+}
+.ds-chip[hidden]{display:none}
 .ds-chip:is(:focus-visible,[data-state~="focus"]){
   outline-style:solid;
   outline-width:var(--focus-width);
@@ -1216,7 +1256,6 @@
      header above it. The rail's block-size is the viewport minus that offset,
      so its last child can sit exactly on the viewport bottom. */
   --_rail-top:0px;
-  position:sticky;
   inset-block-start:var(--_rail-top);
   align-self:start;
   display:flex;
@@ -1295,7 +1334,6 @@
      </div>
 */
 .ds-rail__foot{
-  position:sticky;
   inset-block-end:0;
   display:flex;
   flex-direction:column;

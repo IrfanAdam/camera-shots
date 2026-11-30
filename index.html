@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-ds-manual data-ds-shell="pitch" data-ds-theme="pitch"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cinematography and Direction Wiki</title>
-<link rel="stylesheet" href="design-system/tokens.css">
-<link rel="stylesheet" href="design-system/base.css">
-<link rel="stylesheet" href="design-system/components.css">
+<title>Capture and Direction Wiki</title>
+<link rel="stylesheet" href="design-system/tokens.css?v=2.2.0">
+<link rel="stylesheet" href="design-system/base.css?v=2.2.0">
+<link rel="stylesheet" href="design-system/components.css?v=2.2.2">
 <style>
 /* page extras only: every paint/type name the chrome uses is mapped by
    design-system/pitch-shell.css, which loads after this block. */
@@ -33,13 +33,10 @@ a:hover{color:var(--ink);text-decoration-color:var(--acc)}
 .w-panelbody{display:grid;grid-template-columns:var(--layout-rail) minmax(0,1fr);grid-template-areas:"rail content";column-gap:var(--spacing-xl);align-items:start;margin-top:var(--spacing-sm)}
 .w-panelbody>.ds-rail{grid-area:rail}
 .w-panelbody>.panel{grid-area:content;min-inline-size:0}
-/* the in-panel rail parks under the sticky header and scrolls inside its own
-   cell: sticky + align-self:start keep it a content-height grid item (never a
-   100dvh page column), and the capped block size with its own overflow means a
-   long entry list scrolls internally. Unconditional so it also overrides a
-   drawer stamp that survived a breakpoint change; the drawer is the ≤900
-   branch (components.css §21). */
-.w-panelbody>.ds-rail,.w-panelbody>.ds-rail[hidden]{position:sticky;inset-block-start:5rem;inset-block-end:auto;inset-inline:auto;transform:none;z-index:auto;transition:none;display:flex;align-self:start;inline-size:var(--layout-rail);block-size:auto;max-block-size:calc(100dvh - 5rem - var(--spacing-lg));padding-block-start:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:transparent;border-inline-end-color:var(--rule)}
+/* in-panel rail geometry (sticky park + own-cell scroll) lives in the shared
+   shell (design-system/shell.css §S5), which also overrides a drawer stamp
+   that survived a breakpoint change; the drawer is the ≤900 branch
+   (components.css §21). */
 /* the drawer's own close control has nothing to dismiss in a static column */
 .w-panelbody>.ds-rail:not([data-ds-nav-mode="drawer"]) .ds-navclose{display:none}
 /* head: the common DS mast pattern (design-system/index.html .masthead:
@@ -50,6 +47,7 @@ a:hover{color:var(--ink);text-decoration-color:var(--acc)}
 .mast-menu{display:flex;align-items:center;margin-inline-start:auto}
 .kicker{font-size:var(--typography-size-eyebrow);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;font-weight:var(--weight-medium);color:var(--mut)}
 .masthead h1{font-size:var(--typography-size-display);line-height:var(--line-height-display);letter-spacing:var(--tracking-tight);font-weight:var(--weight-bold);max-width:18ch}
+.masthead h1 span{color:var(--acc);display:block}
 .mast-lede{margin-top:var(--spacing-md);max-width:56ch;color:var(--mut);font-size:var(--typography-size-body)}
 /* content axis: the shared shell (design-system/shell.css `.ds-shell` owns the
    measure + gutter from shell.css --ds-shell-max): pitch cap + rail column + one
@@ -99,11 +97,11 @@ p{font-size:var(--typography-size-body);color:var(--body)}.ad{margin-top:var(--s
    shared tab-only bar (design-system/shell.css §S4 `.ds-stick` + §S2
    `.ds-tabbar` + §S3 `.ds-smenu`) below the static hero. The underline parent
    tablist takes the free axis (and scrolls it on a phone, full labels, never
-   shrinking), the Surfaces menu keeps its own width at the inline end, and
-   the pill row sits below both inside the same stuck ground. No page-local
-   sticky: the bar geometry and the stuck transition come from the shell;
-   this only keeps the rows' vertical breathing and the no-shrink rule. */
-.w-tabbar>#steps{margin-block:var(--spacing-sm) var(--spacing-6)}
+   shrinking), the Surfaces menu keeps its own width at the inline end, and the
+   pill row sits below both inside the same stuck ground. No page-local
+   sticky or tabbar margin: the bar geometry, the stuck transition (§S4) and
+   the row's vertical breathing (§S6) come from the shell; this only keeps
+   the no-shrink rule. */
 .w-tabbar .ds-tab{flex:0 0 auto}
 #tabs{margin-block:0 var(--spacing-md)}
 .blurb{font-size:var(--typography-size-small);color:var(--mut);margin-block:0 var(--spacing-sm)}
@@ -125,12 +123,10 @@ footer{margin:var(--spacing-xl) 0 var(--spacing-md);color:var(--mut);font-size:v
 @media(max-width:900px){
 .page{display:flex;flex-direction:column}
 /* one column: the rail is either the drawer (JS stamps the mode) or, with
-   no JS, a plain list stacked above the card panel */
-.w-panelbody{display:block}
-/* no drawer stamp (no JS): the page posture — sticky, 100dvh — is wrong here
-   too, so the rail is a plain list above the panel. A stamped drawer is left
+   no JS, a plain list stacked above the card panel. The static-list posture
+   at this width lives in the shared shell (§S5); a stamped drawer is left
    alone: components.css §21 owns it at this width. */
-.w-panelbody>.ds-rail:not([data-ds-nav-mode="drawer"]){position:static;inset-block-start:auto;align-self:auto;block-size:auto;padding-block-start:0;overflow:visible}
+.w-panelbody{display:block}
 }
 
 /* compact grouped map, ≤--breakpoint-sm 639: the DS table stacks into labelled
@@ -161,12 +157,12 @@ footer{margin:var(--spacing-xl) 0 var(--spacing-md);color:var(--mut);font-size:v
 </style>
 <!-- pitch shell: LAST so its role map and pitch alias layer win over this page's
      definitions; proven in design-system/pitch-shell.css -->
-<link rel="stylesheet" href="design-system/pitch-shell.css">
-<link rel="stylesheet" href="design-system/shell.css"></head><body>
+<link rel="stylesheet" href="design-system/pitch-shell.css?v=2.2.0">
+<link rel="stylesheet" href="design-system/shell.css?v=2.2.2"></head><body>
 <!-- shell-probe -->
 <a class="ds-skip-link" href="#main">Skip to content</a>
 <div class="page">
-<header class="masthead"><div class="ds-shell"><div class="mast-top"><p class="kicker">by irfan</p><div class="mast-menu"><div class="ds-smenu"><button class="ds-btn ds-smenu__btn" type="button" data-ds-menu-trigger aria-controls="w-surfaces-menu" aria-expanded="false" aria-haspopup="menu"><span class="ds-btn__label">Wiki</span><svg aria-hidden="true" focusable="false"><use href="design-system/icons.svg#ds-icon-chevron-down"></use></svg></button><div class="ds-menu" id="w-surfaces-menu" role="menu" aria-label="Surfaces" hidden><a class="ds-menu__item" role="menuitem" href="index.html" aria-current="page">Wiki</a><a class="ds-menu__item" role="menuitem" href="pitch.html">Pitch</a><a class="ds-menu__item" role="menuitem" href="engine.html">Engine</a><a class="ds-menu__item" role="menuitem" href="design-system/index.html">Design System</a></div></div><button type="button" class="ds-navtoggle" data-ds-nav-toggle="nav-drawer" aria-controls="nav-drawer" aria-expanded="false" aria-label="Open menu" hidden><svg aria-hidden="true" focusable="false"><use href="design-system/icons.svg#ds-icon-menu"></use></svg></button></div></div><h1>Cinematography and Direction Wiki</h1><p class="mast-lede">A working reference for how films are shot and directed. Pick a concept, see what it does for the story, watch it explained, and copy the prompt phrase to use it.</p></div></header>
+<header class="masthead"><div class="ds-shell"><div class="mast-top"><p class="kicker">by irfan</p><div class="mast-menu"><div class="ds-smenu"><button class="ds-btn ds-smenu__btn" type="button" data-ds-menu-trigger aria-controls="w-surfaces-menu" aria-expanded="false" aria-haspopup="menu"><span class="ds-btn__label">Wiki</span><svg aria-hidden="true" focusable="false"><use href="design-system/icons.svg#ds-icon-chevron-down"></use></svg></button><div class="ds-menu" id="w-surfaces-menu" role="menu" aria-label="Surfaces" hidden><a class="ds-menu__item" role="menuitem" href="index.html" aria-current="page">Wiki</a><a class="ds-menu__item" role="menuitem" href="pitch.html">Pitch</a><a class="ds-menu__item" role="menuitem" href="engine.html">Engine</a><a class="ds-menu__item" role="menuitem" href="design-system/index.html">Design System</a></div></div><button type="button" class="ds-navtoggle" data-ds-nav-toggle="nav-drawer" aria-controls="nav-drawer" aria-expanded="false" aria-label="Open menu" hidden><svg aria-hidden="true" focusable="false"><use href="design-system/icons.svg#ds-icon-menu"></use></svg></button></div></div><h1>Capture and <span>Direction Wiki</span></h1><p class="mast-lede">A working reference for how films are shot and directed. Pick a concept, see what it does for the story, watch it explained, and copy the prompt phrase to use it.</p></div></header>
 <div class="ds-stick">
 <div class="ds-shell">
 <div class="w-tabbar ds-tabbar"><div class="ds-tabs" id="steps" data-variant="underline" role="tablist" aria-label="Categories"></div><div class="ds-smenu"><button class="ds-btn ds-smenu__btn" type="button" data-ds-menu-trigger aria-controls="w-stick-surfaces-menu" aria-expanded="false" aria-haspopup="menu"><span class="ds-btn__label">Wiki</span><svg aria-hidden="true" focusable="false"><use href="design-system/icons.svg#ds-icon-chevron-down"></use></svg></button><div class="ds-menu" id="w-stick-surfaces-menu" role="menu" aria-label="Surfaces" hidden><a class="ds-menu__item" role="menuitem" href="index.html" aria-current="page">Wiki</a><a class="ds-menu__item" role="menuitem" href="pitch.html">Pitch</a><a class="ds-menu__item" role="menuitem" href="engine.html">Engine</a><a class="ds-menu__item" role="menuitem" href="design-system/index.html">Design System</a></div></div></div>
@@ -180,7 +176,6 @@ footer{margin:var(--spacing-xl) 0 var(--spacing-md);color:var(--mut);font-size:v
      one .w-panelbody grid (rail + card panel), the gallery pattern -->
 <div class="w-panelbody">
 <nav class="ds-rail" id="nav-drawer" data-ds-nav aria-label="Entries">
-<p class="ds-rail__label">Entries</p>
 <div class="rail-field"><label class="ds-sr-only" for="search">Filter cards in this tab</label><input id="search" class="ds-input" type="search" placeholder="Filter this tab…" aria-describedby="search-hint" autocomplete="off"><span class="ds-sr-only" id="search-hint">Examples: rack, golden, 180.</span></div>
 <p class="rail-count" id="count"></p>
 <div class="rail-list" id="list"></div>
@@ -191,7 +186,7 @@ footer{margin:var(--spacing-xl) 0 var(--spacing-md);color:var(--mut);font-size:v
 <footer>Tip: ← → keys step through cards · / focuses filter · token copy gives you <code>CODE — prompt phrase</code> ready to paste. Direction tab: shoot order for the set.</footer>
 </div>
 </div>
-<script src="design-system/components.js"></script>
+<script src="design-system/components.js?v=2.2.2"></script>
 <script>
 const B='https://www.studiobinder.com/blog/';
 const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
@@ -452,7 +447,7 @@ panel.innerHTML=(tab=='Resources')?resCard(x):card(x);
 revealCurrent();
 }
 const tabId=k=>'tab-'+k.toLowerCase().replace(/[^a-z0-9]+/g,'-');
-function render(){DS.focusPreserve(document.body,draw)}
+function render(){DS.focusPreserve(document.body,draw);try{if(DS.railDot)DS.railDot.sync()}catch(e){}}
 let announceTimer;
 function announceCount(){clearTimeout(announceTimer);announceTimer=setTimeout(()=>{
 const n=tab=='Prompt map'?mapRows().length:items().length;const total=tab=='Prompt map'?mapRows().length:(D[tab].items||[]).length;
@@ -500,15 +495,16 @@ try{DS.nav(document.getElementById('nav-drawer'))}catch(err){}
    design-system/shell.css §S4): the DS sticky-bar pattern, bound by hand
    because data-ds-manual opts out of auto-init (same reason as the rail) */
 try{document.querySelectorAll('[data-ds-menu-trigger]').forEach(function(t){if(t)DS.menu(t)})}catch(err){}
-/* shared sticky-tab stuck state (design-system/shell.css §S4): only the tab
-   row sticks, below the static title + hero; it starts transparent and
-   borderless, and past the top it condenses (translucent ground + hairline),
-   transitioned by the shell. rAF-throttled scroll read, no layout work. */
+/* sticky-tab stuck state is the shared stick module's job
+   (design-system/components.js self-boots it for every .ds-stick): the tab
+   row alone sticks below the static title + hero, transparent and borderless
+   until past the top, condensing via the shell (§S4) after. */
+/* hero stat: the token count is computed from tokens.css at render (the same
+   :root scan the design-system page runs), never hardcoded. */
 (function(){
-  var bar=document.querySelector('.ds-stick');if(!bar)return;
-  var tick=false;
-  function set(){tick=false;bar.classList.toggle('is-stuck',window.scrollY>0)}
-  set();
-  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(set)}},{passive:true});
+  function names(){var out=[];try{for(var i=0;i<document.styleSheets.length;i++){var s=document.styleSheets[i];if(!s.href||s.href.indexOf('tokens.css')===-1)continue;var r=null;try{r=s.cssRules}catch(e){continue}if(!r)continue;for(var j=0;j<r.length;j++){var x=r[j];if(x.selectorText===':root'&&x.style){for(var k=0;k<x.style.length;k++){var n=x.style[k];if(n.indexOf('--')===0&&out.indexOf(n)===-1)out.push(n)}}}}}catch(e){}return out}
+  function paint(){var n=names().length;if(!n)return;document.querySelectorAll('.js-token-count').forEach(function(el){el.textContent=n})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
+  window.addEventListener('load',paint);
 })();
 </script></body></html>

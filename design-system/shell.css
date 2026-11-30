@@ -18,10 +18,10 @@
           in); the page script owns wiring, this file owns geometry.
      §S4  the sticky tab row        — `.ds-stick`: the tabbar alone, stuck
           below the static title + hero. The bar starts transparent/
-          borderless; `.is-stuck` (toggled by the page's own scroll
-          listener) condenses it to translucent role ground + blur +
-          hairline, transitioned. Pages adopt the markup, never a local
-          copy of the chrome.
+          borderless; `.is-stuck` (toggled by the shared stick module in
+          components.js — never a page-local scroll listener) condenses it to
+          translucent role ground + blur + hairline, transitioned. Pages
+          adopt the markup, never a local copy of the chrome.
 
    OPT IN
    ------
@@ -107,3 +107,65 @@
 @media(prefers-reduced-motion:reduce){
   .ds-stick,.ds-stick__title{transition:none}
 }
+
+/* §S5 · sticky geometry — single owner for every position:sticky (gate D1:
+   no sticky outside this file). Adopted verbatim from the per-page forks so
+   rendering is unchanged; pages keep their markup and offset vars, this file
+   owns the declarations. Page-scoped selectors stay so each surface keeps
+   its own parking offset. The adopted drawer-header rules (.plan-head /
+   .fund-head) keep their page-alias paint under the same exception as §S4's
+   stuck chrome: they resolve only through page aliases, never new values. */
+/* base rail + rail foot (adopted from components.css §20/§20b: the geometry
+   half of the shared rail; insets and paint stay with the component) */
+.ds-rail{position:sticky}
+.ds-rail__foot{position:sticky}
+/* wiki in-panel rail (adopted from index.html): parks under the sticky bar,
+   scrolls inside its own cell */
+.w-panelbody>.ds-rail,.w-panelbody>.ds-rail[hidden]{position:sticky;inset-block-start:5rem;inset-block-end:auto;inset-inline:auto;transform:none;z-index:auto;transition:none;display:flex;align-self:start;inline-size:var(--layout-rail);block-size:auto;max-block-size:calc(100dvh - 5rem - var(--spacing-lg));padding-block-start:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:transparent;border-inline-end-color:var(--rule)}
+/* pitch in-panel rail (adopted from pitch.html): same pattern, the offset
+   rides --p-stick (measured from the stuck bar by the page script) */
+.p-panelbody>.ds-rail,.p-panelbody>.ds-rail[hidden]{position:sticky;inset-block-start:var(--p-stick,8.5rem);inset-block-end:auto;inset-inline:auto;transform:none;z-index:auto;transition:none;display:flex;align-self:start;inline-size:var(--layout-rail);block-size:auto;max-block-size:calc(100dvh - var(--p-stick,8.5rem) - var(--spacing-lg));padding-block-start:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:transparent;border-inline-end-color:var(--rule)}
+/* gallery in-panel rail (adopted from design-system/gallery-pitch.css) */
+@media (min-width: 901px) {
+  html[data-ds-shell="pitch"] .g-panelbody > .ds-rail,
+  html[data-ds-shell="pitch"] .g-panelbody > .ds-rail[hidden] {
+    position: sticky;
+    inset-block-start: var(--g-anchor-offset);
+    inset-block-end: auto;
+    inset-inline: auto;
+    transform: none;
+    z-index: auto;
+    transition: none;
+    display: flex;
+    align-self: start;
+    inline-size: var(--layout-rail);
+    block-size: auto;
+    max-block-size: calc(100dvh - var(--g-anchor-offset) - var(--spacing-lg));
+    padding-block-start: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: transparent;
+    border-inline-end-color: var(--ds-rule);
+  }
+}
+/* pitch drawer section headers (adopted from pitch.html): sticky unit titles
+   the week/fund rows scroll under */
+.plan-head{position:sticky;top:calc(-1 * var(--spacing-lg));z-index:var(--z-sticky);background:var(--color-pitch-overlay-surface);border-bottom:var(--border-width-hairline) solid var(--rule);margin:calc(-1 * var(--spacing-lg)) calc(-1 * var(--spacing-lg)) 0;padding:var(--spacing-sm) var(--spacing-lg)}
+.fund-head{position:sticky;top:calc(-1 * var(--spacing-lg));z-index:var(--z-sticky);background:var(--color-pitch-overlay-surface);border-bottom:var(--border-width-hairline) solid var(--rule);margin:calc(-1 * var(--spacing-lg)) calc(-1 * var(--spacing-lg)) 0;padding:var(--spacing-sm) var(--spacing-lg)}
+/* engine tabbar (adopted from engine.html): the one sticky row on top of the
+   stage. Markup keeps .eng-tabbar; the geometry lives here */
+.eng-tabbar{position:sticky;top:0;z-index:var(--z-sticky);background:var(--panel);border-bottom:var(--border-width-hairline) solid var(--border)}
+/* ≤--breakpoint-lg: the in-panel rails leave the grid and become plain lists
+   (or the §21 drawer when stamped) — adopted from the per-page 900px
+   overrides, paired with the desktop rules above */
+@media(max-width:900px){
+.w-panelbody>.ds-rail:not([data-ds-nav-mode="drawer"]){position:static;inset-block-start:auto;align-self:auto;block-size:auto;padding-block-start:0;overflow:visible}
+.p-panelbody>.ds-rail:not([data-ds-nav-mode="drawer"]){position:static;inset-block-start:auto;align-self:auto;block-size:auto;padding-block-start:0;overflow:visible}
+}
+
+/* §S6 · tabbar row margins — single owner for every *tabbar* margin (gate
+   D3: no tabbar margin outside this file). The row's vertical breathing,
+   adopted verbatim; pages keep their markup. */
+.w-tabbar>#steps{margin-block:var(--spacing-sm) var(--spacing-6)}
+.g-tabbar>.ds-tabs[data-variant="underline"]{margin-block:var(--spacing-sm) var(--spacing-6)}

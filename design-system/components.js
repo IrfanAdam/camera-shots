@@ -44,7 +44,8 @@
   /* 2.1.0 adds DS.nav (the media-aware rail drawer); everything in 2.0.0 is
      unchanged, so a page that never opts in behaves exactly as before. */
   /* 2.2.0 adds the rail-dot mover (self-booting; pages are data-ds-manual). */
-  var VERSION = '2.2.0';
+  /* 2.2.2 adds DS.stick (self-booting is-stuck for every .ds-stick). */
+  var VERSION = '2.2.2';
 
   /* ---------------------------------------------------------------- tokens */
   /* Durations are read from CSS so the design layer owns the number. The
@@ -1714,6 +1715,53 @@
 
   bootTabMovers();
 
+  /* ================================================================ STICK ===
+     Shared sticky-bar stuck state (shell.css §S4): every `.ds-stick`
+     condenses past the top via `.is-stuck`. Self-booting like the rail-dot
+     and tab movers — pages carry data-ds-manual, so this never waits for
+     DS.init(). Idempotent: bars collect once, one scroll listener total.
+     Pages keep only their own offset measurement (e.g. pitch --p-stick);
+     no page-local scroll listener toggles is-stuck. */
+  var stickBars = [];
+  var stickBooted = false;
+  var stickTick = false;
+  function syncStick() {
+    stickTick = false;
+    var y = (typeof window.scrollY === 'number') ? window.scrollY : (window.pageYOffset || 0);
+    for (var i = 0; i < stickBars.length; i += 1) {
+      var bar = stickBars[i];
+      if (bar && bar.isConnected !== false) bar.classList.toggle('is-stuck', y > 0);
+    }
+  }
+  function scheduleStick() {
+    if (stickTick) return;
+    stickTick = true;
+    if (window.requestAnimationFrame) window.requestAnimationFrame(syncStick);
+    else window.setTimeout(syncStick, 16);
+  }
+  function collectStickBars() {
+    var bars = document.querySelectorAll('.ds-stick');
+    var changed = false;
+    Array.prototype.forEach.call(bars, function (bar) {
+      if (stickBars.indexOf(bar) === -1) { stickBars.push(bar); changed = true; }
+    });
+    return changed;
+  }
+  function bootStick() {
+    if (stickBooted) { collectStickBars(); syncStick(); return; }
+    stickBooted = true;
+    collectStickBars();
+    if (!stickBars.length) return;
+    syncStick();
+    on(window, 'scroll', scheduleStick, { passive: true });
+    document.addEventListener('DOMContentLoaded', function () {
+      collectStickBars();
+      syncStick();
+    }, { once: true });
+  }
+
+  bootStick();
+
   /* ================================================================ INIT ==== */
   function ready(el) {
     return isEl(el) && el.hasAttribute('data-ds-ready');
@@ -1873,6 +1921,7 @@
     announce: announce,
     copy: copy,
     railDot: { sync: scheduleRailDots, move: moveRailDot, all: moveAllRailDots },
+    stick: { sync: syncStick, schedule: scheduleStick },
     focusPreserve: focusPreserve,
     prefersReducedMotion: reducedMotion,
     focusables: focusables,
