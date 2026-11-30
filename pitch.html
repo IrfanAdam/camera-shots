@@ -221,7 +221,17 @@ tbody td:first-child{white-space:nowrap;font-weight:var(--weight-semibold);color
 .fund-be{color:var(--color-pitch-positive);font-weight:var(--weight-semibold)}
 .pills{display:flex;gap:var(--spacing-6);flex-wrap:wrap;margin:var(--spacing-md) 0}
 /* plan + funding pills are shared .ds-tabs[data-variant="pill"] rows
-   (components.css §5 + fill mover); no page-local pill box. */
+   (components.css §5 + fill mover); no page-local pill box.
+   Neither row is a tablist — fund scenarios are a toggle group
+   (aria-pressed), plan weeks are section links (aria-current) — so the
+   shared pill selected rule (aria-selected only) never matches; the live
+   pill takes the same accent fill here. */
+#fund-pills .ds-tab[aria-pressed="true"],
+#plan-nav .ds-tab[aria-current]{
+  border-color:var(--ds-accent);
+  background:var(--ds-accent);
+  color:var(--ds-on-accent);
+}
 .wrow{border-bottom:var(--border-width-hairline) solid var(--rule);padding:var(--spacing-10) 0;font-size:var(--typography-size-small)}
 .wrow b{color:var(--ink)}
 .wrow.gate{border:var(--border-width-hairline) solid var(--mut2);border-radius:var(--radius-sm);padding:var(--spacing-sm) var(--spacing-14);margin:var(--spacing-10) 0}
@@ -833,8 +843,8 @@ html{scroll-behavior:auto}
 <p class="k">Funding scenarios</p>
 <h2>Four ways the raise could play.</h2>
 <p class="lede">Illustrative defaults only — plan, not promise. All figures DRAFT pending founder inputs. Two buckets: the operating pool only drains (funding left never refills); post-breakeven surplus is ring-fenced as profit, never ploughed back.</p>
-<div class="scenrow"><div class="pills ds-tabs" id="fund-pills" data-variant="pill" role="tablist" aria-label="Funding scenario">
-<button class="ds-tab" data-ds-compact role="tab" data-fsc="minimal" aria-selected="false" tabindex="-1">Minimal</button><button class="ds-tab" data-ds-compact role="tab" data-fsc="conservative" aria-selected="false" tabindex="-1">Conservative</button><button class="ds-tab" data-ds-compact role="tab" data-fsc="ok" aria-selected="true" tabindex="0">OK</button><button class="ds-tab" data-ds-compact role="tab" data-fsc="ideal" aria-selected="false" tabindex="-1">Ideal</button>
+<div class="scenrow"><div class="pills ds-tabs" id="fund-pills" data-variant="pill" role="group" aria-label="Funding scenario">
+<button class="ds-tab" data-ds-compact data-fsc="minimal" aria-pressed="false">Minimal</button><button class="ds-tab" data-ds-compact data-fsc="conservative" aria-pressed="false">Conservative</button><button class="ds-tab" data-ds-compact data-fsc="ok" aria-pressed="true">OK</button><button class="ds-tab" data-ds-compact data-fsc="ideal" aria-pressed="false">Ideal</button>
 </div><div class="curtoggle"><button id="fund-fx" class="fxswitch" type="button" role="switch" aria-checked="false" aria-label="Currency, INR or USD"><span class="fxthumb" aria-hidden="true"></span><span class="fxlab" data-fxlab="inr" aria-hidden="true">₹ INR</span><span class="fxlab" data-fxlab="usd" aria-hidden="true">$ USD</span></button></div></div>
 </div>
 <div class="metrics" style="grid-template-columns:1fr 1fr" id="fund-kpis"></div>
@@ -854,7 +864,7 @@ html{scroll-behavior:auto}
 <span class="draft">Draft — plan, not promise</span>
 <p class="k">8-week plan</p>
 <h2>Week by week, gated twice.</h2>
-<nav class="pills plan-nav ds-tabs" id="plan-nav" data-variant="pill" role="group" aria-label="Plan sections"><a class="ds-tab" aria-selected="true" href="#pw-w1" data-psec="pw-w1">W1</a><a class="ds-tab" aria-selected="false" href="#pw-w2" data-psec="pw-w2">W2</a><a class="ds-tab" aria-selected="false" href="#pw-w3" data-psec="pw-w3">W3</a><a class="ds-tab" aria-selected="false" href="#pw-w4" data-psec="pw-w4">W4</a><a class="ds-tab" aria-selected="false" href="#pw-w5" data-psec="pw-w5">W5</a><a class="ds-tab" aria-selected="false" href="#pw-w6" data-psec="pw-w6">W6</a><a class="ds-tab" aria-selected="false" href="#pw-w7" data-psec="pw-w7">W7</a><a class="ds-tab" aria-selected="false" href="#pw-w8" data-psec="pw-w8">W8</a></nav>
+<nav class="pills plan-nav ds-tabs" id="plan-nav" data-variant="pill" role="group" aria-label="Plan sections"><a class="ds-tab" aria-current="true" href="#pw-w1" data-psec="pw-w1">W1</a><a class="ds-tab" href="#pw-w2" data-psec="pw-w2">W2</a><a class="ds-tab" href="#pw-w3" data-psec="pw-w3">W3</a><a class="ds-tab" href="#pw-w4" data-psec="pw-w4">W4</a><a class="ds-tab" href="#pw-w5" data-psec="pw-w5">W5</a><a class="ds-tab" href="#pw-w6" data-psec="pw-w6">W6</a><a class="ds-tab" href="#pw-w7" data-psec="pw-w7">W7</a><a class="ds-tab" href="#pw-w8" data-psec="pw-w8">W8</a></nav>
 </div>
 <div id="plan-weeks">
 <div class="plan-context">
@@ -1015,8 +1025,8 @@ document.querySelector(".panels").addEventListener("click",function(e){
   var noMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function markPlan(id){
     [].slice.call(nav.querySelectorAll(".ds-tab")).forEach(function(p){
-      var on=p.getAttribute("data-psec")===id;
-      p.setAttribute("aria-selected",on?"true":"false");
+      if(p.getAttribute("data-psec")===id)p.setAttribute("aria-current","true");
+      else p.removeAttribute("aria-current");
     });
   }
   nav.addEventListener("click",function(e){
@@ -1139,7 +1149,7 @@ function applyFx(root){[].slice.call((root||document).querySelectorAll("[data-fx
 function fundRender(id){
   if(!FUND.SC[id])id="ok";fundSc=id;
   var sc=FUND.SC[id];
-  [].slice.call(document.querySelectorAll("#fund-pills .ds-tab")).forEach(function(p){var on=p.getAttribute("data-fsc")===id;p.setAttribute("aria-selected",on?"true":"false");p.tabIndex=on?0:-1});
+  [].slice.call(document.querySelectorAll("#fund-pills .ds-tab")).forEach(function(p){var on=p.getAttribute("data-fsc")===id;p.setAttribute("aria-pressed",on?"true":"false")});
   var fx=document.getElementById("fund-fx");if(fx)fx.setAttribute("aria-checked",fundCur==="usd"?"true":"false");
   var be=fundBreakeven(sc);
   var rowsData=fundSeries(sc);
@@ -1220,20 +1230,8 @@ var pills=[].slice.call(document.querySelectorAll("#fund-pills .ds-tab"));
 pills.forEach(function(p){
   p.addEventListener("click",function(){fundRender(p.getAttribute("data-fsc"))});
 });
-/* scenario tablist keyboard: arrows move the roving stop, Home/End jump,
-   activation follows focus (the same pattern the doc tab row owns) */
-var fundTabs=document.getElementById("fund-pills");
-if(fundTabs)fundTabs.addEventListener("keydown",function(e){
-  var ts=[].slice.call(fundTabs.querySelectorAll('[role="tab"]'));
-  var i=ts.indexOf(document.activeElement);if(i<0)return;
-  var n=null;
-  if(e.key==="ArrowRight"||e.key==="ArrowDown")n=(i+1)%ts.length;
-  else if(e.key==="ArrowLeft"||e.key==="ArrowUp")n=(i-1+ts.length)%ts.length;
-  else if(e.key==="Home")n=0;
-  else if(e.key==="End")n=ts.length-1;
-  if(n===null)return;
-  e.preventDefault();fundRender(ts[n].getAttribute("data-fsc"));ts[n].focus();
-});
+/* scenario group: plain toggle buttons — every button stays in the tab order,
+   arrows do nothing (no roving: this is a group, not a tablist) */
 function setFx(cur){fundCur=(cur==="usd")?"usd":"inr";fundRender(fundSc);applyFx(document)}
 var fxBtn=document.getElementById("fund-fx");
 if(fxBtn){

@@ -339,6 +339,138 @@
     });
   }
 
+  /* ------------------------------------------------------ family filter ----
+     The sticky pill row (#spec-subtabs, role=group so DS.tabs never hijacks
+     it — components.js init only owns lists carrying [role=tab]) single-
+     selects a component family: click (native button activation covers
+     Enter/Space) plus arrow/Home/End keys set aria-pressed on the chosen
+     pill, prune the specimen cards ([hidden]) and the specimens rail (inline
+     display, which the rail scrollspy already skips), then tell the page:
+     ds:specfilter rebinds the spy and glides the rail dot + pill fill, and
+     ds:recount repaints the visible-block count. A deep link to a card
+     selects its family first, so the route never lands on a hidden target.
+     ========================================================================= */
+
+  var filterFamily = null;
+
+  function specFilterBar() {
+    return document.getElementById('spec-subtabs');
+  }
+
+  function specFilterButtons(bar) {
+    if (!bar) return [];
+    return Array.prototype.slice.call(bar.querySelectorAll('[data-filter]'));
+  }
+
+  function emitSpecFilter(name, detail) {
+    var ev;
+    try {
+      ev = new CustomEvent(name, { bubbles: true, cancelable: true, detail: detail || {} });
+    } catch (err) {
+      ev = document.createEvent('CustomEvent');
+      ev.initCustomEvent(name, true, true, detail || {});
+    }
+    try { document.dispatchEvent(ev); } catch (e) { /* no-op */ }
+  }
+
+  function familyFromHash() {
+    var id = (typeof location !== 'undefined' && location.hash) ? location.hash.slice(1) : '';
+    if (!id) return null;
+    var target = document.getElementById(id);
+    var card = target && target.closest ? target.closest('article.comp[data-family]') : null;
+    return card ? card.getAttribute('data-family') : null;
+  }
+
+  function applySpecFilter(family, source) {
+    var bar = specFilterBar();
+    if (!bar) return filterFamily;
+    var known = specFilterButtons(bar).map(function (b) { return b.getAttribute('data-filter'); });
+    if (!family || known.indexOf(family) < 0) return filterFamily;
+    filterFamily = family;
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-filter]'), function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-filter') === family ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('article.comp[data-family]'), function (card) {
+      if (card.getAttribute('data-family') === family) card.removeAttribute('hidden');
+      else card.setAttribute('hidden', '');
+    });
+    var rail = document.getElementById('nav-specimens');
+    var links = rail ? rail.querySelectorAll('[data-family]')
+      : document.querySelectorAll('#specimens [data-family]');
+    Array.prototype.forEach.call(links, function (link) {
+      if (link.closest && link.closest('article.comp')) return;
+      link.style.display = link.getAttribute('data-family') === family ? '' : 'none';
+    });
+    scheduleIndex();
+    emitSpecFilter('ds:specfilter', { family: family, source: source || 'api' });
+    emitSpecFilter('ds:recount', { family: family, source: source || 'api' });
+    return family;
+  }
+
+  /* a fragment that names a card wins over the pressed pill: unhide its
+     family first, then land on it — the page route scrolls while the card
+     is still hidden, so re-land after the pass. */
+  function applyFamilyFromHash(source) {
+    var family = familyFromHash();
+    if (!family || family === filterFamily) return family;
+    applySpecFilter(family, source);
+    var id = (typeof location !== 'undefined' && location.hash) ? location.hash.slice(1) : '';
+    var target = id ? document.getElementById(id) : null;
+    if (target) {
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () {
+          try { target.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+          catch (err) { target.scrollIntoView(); }
+        });
+      } else {
+        try { target.scrollIntoView(); } catch (err) { /* no-op */ }
+      }
+    }
+    return family;
+  }
+
+  function bindSpecFilters() {
+    var bar = specFilterBar();
+    if (!bar || bar.getAttribute('data-spec-filter-bound') === 'true') return;
+    bar.setAttribute('data-spec-filter-bound', 'true');
+    bar.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-filter]') : null;
+      if (!btn || !bar.contains(btn)) return;
+      applySpecFilter(btn.getAttribute('data-filter'), 'pointer');
+    });
+    bar.addEventListener('keydown', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-filter]') : null;
+      if (!btn || !bar.contains(btn)) return;
+      var btns = specFilterButtons(bar);
+      var i = btns.indexOf(btn);
+      if (i < 0) return;
+      var next = i;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (i + 1) % btns.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (i - 1 + btns.length) % btns.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = btns.length - 1;
+      else return;
+      ev.preventDefault();
+      var pick = btns[next];
+      if (pick) {
+        try { pick.focus(); } catch (err) { /* no-op */ }
+        applySpecFilter(pick.getAttribute('data-filter'), 'keyboard');
+      }
+    });
+    window.addEventListener('hashchange', function () { applyFamilyFromHash('route'); });
+    window.addEventListener('popstate', function () { applyFamilyFromHash('route'); });
+  }
+
+  function applyInitialFamily() {
+    var bar = specFilterBar();
+    if (!bar) return;
+    var pressed = bar.querySelector('[data-filter][aria-pressed="true"]');
+    var initial = familyFromHash()
+      || (pressed && pressed.getAttribute('data-filter'))
+      || 'actions';
+    applySpecFilter(initial, 'route');
+  }
+
   /* ------------------------------------------------------- index offset ---- */
 
   var indexTimer = 0;
@@ -400,6 +532,8 @@
   }
 
   function boot() {
+    bindSpecFilters();
+    applyInitialFamily();
     if (!document.querySelector('[data-usage-component]')) return;
     if (window.Promise && window.Promise.all) {
       window.Promise.all([fetchJson('usage.json'), fetchJson('tokens.json')])
@@ -431,6 +565,8 @@
   var DSSpecimens = {
     __dsspec: true,
     version: VERSION,
+    filter: applySpecFilter,
+    family: function () { return filterFamily; },
     state: function () {
       return {
         status: state.status,
