@@ -155,7 +155,7 @@
 .fund-head{position:sticky;top:calc(-1 * var(--spacing-lg));z-index:var(--z-sticky);background:var(--color-pitch-overlay-surface);border-bottom:var(--border-width-hairline) solid var(--rule);margin:calc(-1 * var(--spacing-lg)) calc(-1 * var(--spacing-lg)) 0;padding:var(--spacing-sm) var(--spacing-lg)}
 /* engine tabbar (adopted from engine.html): the one sticky row on top of the
    stage. Markup keeps .eng-tabbar; the geometry lives here */
-.eng-tabbar{position:sticky;top:0;z-index:var(--z-sticky);background:var(--panel);border-bottom:var(--border-width-hairline) solid var(--border)}
+.eng-tabbar{position:sticky;top:0;z-index:var(--z-sticky);background:var(--ds-surface,var(--panel));border-bottom:var(--border-width-hairline) solid var(--ds-rule,var(--border))}
 /* ≤--breakpoint-lg: the in-panel rails leave the grid and become plain lists
    (or the §21 drawer when stamped) — adopted from the per-page 900px
    overrides, paired with the desktop rules above */
