@@ -78,7 +78,7 @@ html[data-ds-shell="pitch"] .masthead .kicker {
 
 html[data-ds-shell="pitch"] .mast-lede {
   color: var(--g-body);
-  max-width: 60ch;
+  max-width: 56ch;
 }
 
 html[data-ds-shell="pitch"] .mast-lede code {
@@ -119,6 +119,8 @@ html[data-ds-shell="pitch"] .stats dd a:hover {
 
 html[data-ds-shell="pitch"] .stats dd a[aria-current="page"] {
   color: var(--g-ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
 }
 
 /* ---------- sub-nav rail + category bar ----------
@@ -142,6 +144,7 @@ html[data-ds-shell="pitch"] .g-tabbar {
    roomier block padding, underline parent grammar unchanged. */
 html[data-ds-shell="pitch"] .g-tabbar .ds-tabs[data-variant="underline"] .ds-tab {
   font-size: var(--typography-size-body);
+  font-weight: var(--weight-medium);
   padding: var(--spacing-sm) var(--spacing-sm);
 }
 
@@ -154,12 +157,6 @@ html[data-ds-shell="pitch"] .sec-head h2 {
   color: var(--g-ink);
   letter-spacing: var(--tracking-tight);
   font-weight: var(--weight-semibold);
-}
-
-html[data-ds-shell="pitch"] .sec-num {
-  font-family: var(--typography-family-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--g-accent);
 }
 
 html[data-ds-shell="pitch"] .sec-head p,
@@ -268,13 +265,13 @@ html[data-ds-shell="pitch"] footer code {
 }
 
 /* ==========================================================================
-   Specimen bands (hierarchy pass) — the 20 #spec-* articles
+   Specimen bands (hierarchy pass) — the 21 #spec-* articles
 
    Before this pass a block was an 11.5px class string over four theme cells:
    measured 88–95% of the block at 1440 and 91–96% at 390. It is now five bands
    in reading order:
 
-     header   eyebrow · name · role · status chip · anchor
+     header   name · role · status chip · anchor
      meta     variants · states · sizes · instances + per-surface counts
      themes   the same four cells, one visible at a time behind pill tabs
      tokens   full-width mono code block below the specimen: the tokens
@@ -291,15 +288,21 @@ html[data-ds-shell="pitch"] footer code {
 html[data-ds-shell="pitch"] .comp {
   display: grid;
   row-gap: var(--spacing-md);
-  border-top: var(--border-width-hairline) solid var(--g-rule);
-  padding-block-start: var(--spacing-md);
+  background: var(--g-card);
+  border: var(--border-width-hairline) solid var(--g-rule);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
   margin-block-start: var(--spacing-md);
   min-inline-size: 0;
 }
 
+/* filtered-out blocks stay hidden: the display:grid above beats the UA
+   [hidden] rule, so the family filter's [hidden] needs this guard */
+html[data-ds-shell="pitch"] .comp[hidden] {
+  display: none;
+}
+
 html[data-ds-shell="pitch"] .comp:first-of-type {
-  border-top: 0;
-  padding-block-start: 0;
   margin-block-start: 0;
 }
 
@@ -313,7 +316,6 @@ html[data-ds-shell="pitch"] .comp-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "eyebrow status anchor"
     "name    status anchor"
     "role    status anchor";
   column-gap: var(--spacing-sm);
@@ -321,24 +323,6 @@ html[data-ds-shell="pitch"] .comp-head {
   align-items: start;
   min-block-size: 60px;
   margin: 0;
-}
-
-html[data-ds-shell="pitch"] .comp-eyebrow {
-  grid-area: eyebrow;
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-xs);
-  font-family: var(--typography-family-mono);
-  font-size: 10px;
-  line-height: 1.2;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--g-muted);
-}
-
-html[data-ds-shell="pitch"] .comp-index {
-  color: var(--g-accent);
-  font-variant-numeric: tabular-nums;
 }
 
 html[data-ds-shell="pitch"] .comp-head h3 {
@@ -518,10 +502,10 @@ html[data-ds-shell="pitch"] .comp-caption h4 {
   white-space: nowrap;
 }
 
-/* the pills sit at the caption's inline start, compact and left-aligned; the
-   tablist keeps its shipped pill shape and wraps under the label on narrow
-   content columns. Size comes from the shipped [data-ds-compact] step on each
-   tab (components.css §1); this rule only pulls the row left. */
+/* the switchers sit at the caption's inline start, compact and left-aligned;
+   the tablist keeps the shipped segmented shape (small, neutral) and wraps
+   under the label on narrow content columns. Size comes from the segmented
+   control itself; this rule only pulls the row left. */
 html[data-ds-shell="pitch"] .comp-theme-tabs {
   margin-inline-start: 0;
   justify-content: flex-start;
@@ -807,7 +791,7 @@ html[data-ds-shell="pitch"] .spec-ledger__list li {
      rail is a plain list above the content. A stamped drawer is left alone:
      components.css §21 owns it at this width. */
   html[data-ds-shell="pitch"] .g-panelbody > .ds-rail:not([data-ds-nav-mode="drawer"]) {
-    position: static;
+    position: relative;
     inset-block-start: auto;
     align-self: auto;
     block-size: auto;

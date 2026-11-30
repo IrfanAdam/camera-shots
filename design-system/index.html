@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Design System — Camera Shots</title>
-<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="tokens.css?v=2.2.0">
 <!-- the gallery is the only page that opts into the component layer in Phase 2 -->
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="base.css?v=2.2.0">
+<link rel="stylesheet" href="components.css?v=2.2.0">
 <style>
 /* ---------- gallery chrome: pitch shell, token-fed ----------
    The page shell is pitch-locked (one language across the four surfaces).
@@ -58,15 +58,29 @@ code,.mono{font-family:var(--typography-family-mono);font-size:var(--typography-
    vertical line. (`.wrap` stays for any non-shell centred block.) */
 
 /* ---------- masthead (static hero above the sticky tab row) ---------- */
-.masthead{grid-area:masthead;border-bottom:var(--border-width-hairline) solid var(--g-rule);padding:var(--spacing-2xl) 0 var(--spacing-xl)}
+.masthead{grid-area:masthead;padding:var(--spacing-2xl) 0 var(--spacing-xl)}
 .mast-menu{display:flex;align-items:center}
 .kicker{font-size:var(--typography-size-eyebrow);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;font-weight:var(--weight-medium);color:var(--g-muted)}
+/* hero head row: kicker left, engine CTA right — the shared .ds-launch
+   (design-system/components.css §22); --g-* aliases resolve its paint. */
+.hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--spacing-2xs) var(--spacing-md)}
+.hero-top .kicker{min-width:0}
+/* hero right cluster: surfaces nav + Launch CTA stay one unit pulled right —
+   kicker left, this cluster right, so the links never sit mid-row. */
+.hero-actions{margin-inline-start:auto;display:flex;align-items:center;gap:var(--spacing-2xs) var(--spacing-md);flex-wrap:wrap;min-width:0}
 .masthead h1{font-size:var(--typography-size-display);line-height:var(--line-height-display);letter-spacing:var(--tracking-tight);font-weight:var(--weight-bold);max-width:18ch}
+.masthead h1 span{display:block;color:var(--g-accent)}
 .mast-lede{margin-top:var(--spacing-md);max-width:56ch;color:var(--g-muted);font-size:var(--typography-size-body)}
 .mast-lede code{color:var(--g-ink)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--spacing-lg);margin-top:var(--spacing-xl);border-top:var(--border-width-hairline) solid var(--g-rule);padding-top:var(--spacing-md)}
-.stats dt{font-size:var(--typography-size-eyebrow);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--g-muted)}
-.stats dd{margin-top:var(--spacing-2xs);font-size:var(--typography-size-small);font-weight:var(--weight-medium)}
+/* hero surfaces nav: the inline roster in the hero-top right cluster, next to
+   the Launch engine CTA — mirrors the pitch hero link treatment on --g-*
+   aliases: base links underline, the current surface renders ink/semibold
+   with no underline so the selected state reads. Wraps via hero-top's
+   own flex-wrap. */
+.hero-surfaces{display:flex;align-items:center;gap:var(--spacing-2xs) var(--spacing-sm);flex-wrap:wrap;font-size:var(--typography-size-small);font-weight:var(--weight-medium)}
+.hero-surfaces a{display:inline-flex;align-items:center;min-block-size:var(--spacing-lg);color:var(--g-body);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.16em}
+.hero-surfaces a:hover{color:var(--g-ink)}
+.hero-surfaces a[aria-current="page"]{color:var(--g-ink);font-weight:var(--weight-semibold);text-decoration:none}
 
 /* ---------- shell: static header (title → hero) → sticky tabs → panels
    The static header (title row, then the DS blurb hero) is a direct body
@@ -116,7 +130,6 @@ section.ds-tabpanel,
 
 section{margin-bottom:var(--spacing-2xl);scroll-margin-top:var(--spacing-xl)}
 .sec-head{display:flex;align-items:baseline;gap:var(--spacing-sm);flex-wrap:wrap;border-bottom:var(--border-width-hairline) solid var(--g-rule);padding-bottom:var(--spacing-sm);margin-bottom:var(--spacing-lg)}
-.sec-num{font-size:var(--typography-size-eyebrow);letter-spacing:var(--tracking-eyebrow);font-weight:var(--weight-medium);color:var(--g-muted);font-variant-numeric:tabular-nums}
 .sec-head h2{font-size:var(--typography-size-h3);letter-spacing:var(--tracking-tight);font-weight:var(--weight-semibold)}
 /* stacked, one axis: the description always sits below the heading at full
    width — never beside it. Token tables, links and meta follow the head, so
@@ -226,11 +239,46 @@ section{margin-bottom:var(--spacing-2xl);scroll-margin-top:var(--spacing-xl)}
 .touch-measured{color:var(--g-ink);font-weight:var(--weight-medium)}
 
 /* ---------- components ---------- */
-.comp{border-top:var(--border-width-hairline) solid var(--g-rule);padding-top:var(--spacing-lg);margin-top:var(--spacing-lg)}
-.comp:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.comp{background:var(--g-card);border:var(--border-width-hairline) solid var(--g-rule);border-radius:var(--radius-md);padding:var(--spacing-md);margin-top:var(--spacing-md)}
+.comp:first-of-type{margin-top:0}
+/* filtered-out blocks stay hidden: gallery-pitch.css re-declares .comp as
+   display:grid, which beats the UA [hidden] rule, so the guard is repeated
+   there at higher specificity — this one covers the inline .comp above */
+.comp[hidden]{display:none}
+/* sticky secondary filter row — the wiki pattern (.w-tabbar > #steps +
+   #tabs): the underline parent row carries the row's vertical breathing,
+   the pill row sits below it inside the same stuck ground, wrapping, one
+   tab per family. role=group + aria-pressed (not tab semantics: there are
+   no panels to switch, only blocks to filter), so DS.tabs never owns it;
+   the pressed pill takes the same accent fill as a selected pill tab. */
 .comp-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--spacing-sm);flex-wrap:wrap;margin-bottom:var(--spacing-sm)}
 .comp-head h3{font-size:var(--typography-size-body);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-tight)}
 .comp-classes{font-size:var(--typography-size-eyebrow);color:var(--g-muted);word-break:break-word}
+/* per-block theme switcher: the real segmented control, small + neutral.
+   A tablist styled as segmented keeps tabs semantics valid: role=tablist
+   on .ds-segmented[data-size=small][data-tone=neutral], role=tab on each
+   .ds-segmented__seg, aria-selected + aria-controls + panels untouched.
+   DS.tabs still owns roving tabindex, arrow keys and panel switching
+   (it queries [role=tab], class-agnostic). The thumb is the neutral raised
+   chip — see the neutral-tone rule below, which also matches
+   [aria-selected=true] so the selected segment reads selected in all
+   four cells. One shared rule for every block; no per-block CSS. */
+.ds-segmented.comp-theme-tabs{
+  flex-wrap:nowrap;
+  max-inline-size:100%;
+  /* one step under the shipped small row: 22px segs, eyebrow type, tighter
+     inset padding. A gallery-local control, not a product touch target, so it
+     trades touch-min for density; labels stay legible, nothing clips. */
+  --_seg-h:22px;
+}
+.ds-segmented.comp-theme-tabs .ds-segmented__seg{
+  font-size:var(--typography-size-eyebrow);
+  padding:0 var(--spacing-sm);
+  /* content-sized, never shrunk: the track shrink-wraps the four labels, so
+     "Wiki light"/"Wiki dark" cannot ellipsis at 1440 or 390; the track's own
+     max-inline-size caps it inside the caption. */
+  flex:0 0 auto;
+}
 
 /* ---------- ds component specimens (Phase 2) ----------
    The cells carry data-ds-theme so the ds-* blocks resolve their --ds-* role
@@ -275,7 +323,7 @@ section{margin-bottom:var(--spacing-2xl);scroll-margin-top:var(--spacing-xl)}
    cell like the other overlay blocks below, and keeps its inline-edge hairline
    because that edge is part of what the rail is */
 .spec-cell .ds-rail{
-  position:static;inset:auto;block-size:auto;inline-size:100%;
+  position:relative;inset:auto;block-size:auto;inline-size:100%;
   padding-block:0;overflow:visible;
 }
 .spec-cell .ds-table-wrap{max-inline-size:100%}
@@ -301,6 +349,96 @@ section{margin-bottom:var(--spacing-2xl);scroll-margin-top:var(--spacing-xl)}
 .spec-cell .ds-switch[data-state~="focus"] .ds-switch__track{
   outline:var(--focus-width) solid var(--focus-color,currentColor);
   outline-offset:var(--focus-offset);
+}
+/* segmented: small single-row toggle, gallery-local until shipped. The
+   active segment carries the accent fill as its thumb/indicator; the static
+   [data-state] cells mirror the shipped :hover/:focus-visible hooks, like
+   the switch mirror above. Heights ride the control ladder (compact 34px,
+   xs touch-min), so the row never claims full-button height. */
+.ds-segmented{
+  --_seg-h:var(--control-height-compact);
+  display:inline-flex;align-items:stretch;gap:var(--spacing-2);
+  max-inline-size:100%;padding:var(--spacing-2);
+  border:var(--border-width-hairline) solid var(--ds-rule);
+  border-radius:var(--radius-pill);background:var(--ds-control);
+}
+.ds-segmented[data-size="xs"]{--_seg-h:calc(var(--control-height-compact) - var(--spacing-xs))}
+.ds-segmented__seg{
+  flex:1 1 0;min-inline-size:0;min-block-size:var(--_seg-h);
+  padding:0 var(--spacing-md);border:0;border-radius:var(--radius-pill);
+  background:transparent;color:var(--ds-muted);
+  font-family:var(--typography-family-sans);
+  font-size:var(--typography-size-small);font-weight:var(--weight-medium);
+  line-height:var(--line-height-tight);text-align:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;cursor:pointer;
+  transition:
+    background var(--motion-duration-hover) var(--motion-easing-standard),
+    color var(--motion-duration-hover) var(--motion-easing-standard);
+}
+.ds-segmented[data-size="xs"] .ds-segmented__seg{font-size:var(--typography-size-meta)}
+.ds-segmented__seg:is(:hover,[data-state~="hover"]){background:var(--ds-surface-alt);color:var(--ds-ink)}
+.ds-segmented__seg:is([aria-pressed="true"]){
+  background:var(--ds-accent);color:var(--ds-on-accent);
+}
+.ds-segmented__seg:is([aria-pressed="true"]):is(:hover,[data-state~="hover"]){
+  background:var(--ds-accent);color:var(--ds-on-accent);
+  filter:brightness(var(--hover-lift));
+}
+/* neutral tone: no accent hue — the active segment is an ink-lifted chip of
+   the theme's own surface with ink text, an ink-based hairline ring and a
+   semibold label, so it reads selected in all four cells (both wiki maps fall
+   --ds-surface-alt through to --ds-surface, and --ds-rule vanishes on
+   wiki-light, so neither can carry the distinction alone). */
+.ds-segmented[data-tone="neutral"] .ds-segmented__seg:is([aria-pressed="true"],[aria-selected="true"]){
+  background:color-mix(in srgb,var(--ds-ink) 14%,var(--ds-surface));color:var(--ds-ink);
+  box-shadow:inset 0 0 0 var(--border-width-hairline) color-mix(in srgb,var(--ds-ink) 38%,transparent),0 1px 2px rgb(0 0 0 / .2);
+}
+.ds-segmented[data-tone="neutral"] .ds-segmented__seg:is([aria-pressed="true"],[aria-selected="true"]):is(:hover,[data-state~="hover"]){
+  background:color-mix(in srgb,var(--ds-ink) 14%,var(--ds-surface));color:var(--ds-ink);
+  box-shadow:inset 0 0 0 var(--border-width-hairline) color-mix(in srgb,var(--ds-ink) 38%,transparent),0 1px 2px rgb(0 0 0 / .2);
+  filter:brightness(var(--hover-lift));
+}
+.ds-segmented__seg:is(:focus-visible,[data-state~="focus"]){
+  outline-style:solid;outline-width:var(--focus-width);
+  outline-color:var(--focus-color,currentColor);outline-offset:var(--focus-offset);
+}
+.ds-segmented__seg:is(:disabled,[data-state~="disabled"]){
+  opacity:var(--opacity-disabled);cursor:not-allowed;
+}
+/* segmented thumb: the sliding toggle background. The shared tab-mover engine
+   (components.js TAB MOVERS) measures the live segment and glides this span;
+   .has-thumb lands when JS takes over — the active segment goes transparent
+   and the thumb paints, so no-JS keeps the static per-segment fill above.
+   Segments keep a constant medium weight: the thumb carries the selection,
+   so long labels never flicker into ellipsis on select. Gallery-local until
+   the control ships: token-fed, no new values. */
+.ds-segmented{position:relative}
+.ds-segmented__thumb{
+  position:absolute;top:0;left:0;display:block;
+  width:0;height:0;border-radius:var(--radius-pill);
+  background:var(--ds-accent);pointer-events:none;opacity:0;
+  transition:transform 240ms cubic-bezier(.2,.9,.25,1.2),
+    width 240ms cubic-bezier(.2,.9,.25,1.2),
+    height 240ms cubic-bezier(.2,.9,.25,1.2),opacity 150ms ease;
+  will-change:transform;
+}
+.ds-segmented[data-tone="neutral"] .ds-segmented__thumb{
+  background:color-mix(in srgb,var(--ds-ink) 14%,var(--ds-surface));
+  box-shadow:inset 0 0 0 var(--border-width-hairline) color-mix(in srgb,var(--ds-ink) 38%,transparent),0 1px 2px rgb(0 0 0 / .2);
+}
+.ds-segmented.has-thumb .ds-segmented__seg{position:relative;z-index:1}
+.ds-segmented.has-thumb .ds-segmented__seg:is([aria-pressed="true"],[aria-selected="true"]){
+  background:transparent;box-shadow:none;color:var(--ds-on-accent);
+}
+.ds-segmented.has-thumb .ds-segmented__seg:is([aria-pressed="true"],[aria-selected="true"]):is(:hover,[data-state~="hover"]){
+  background:transparent;color:var(--ds-on-accent);filter:none;
+}
+.ds-segmented.has-thumb[data-tone="neutral"] .ds-segmented__seg:is([aria-pressed="true"],[aria-selected="true"]),
+.ds-segmented.has-thumb[data-tone="neutral"] .ds-segmented__seg:is([aria-pressed="true"],[aria-selected="true"]):is(:hover,[data-state~="hover"]){
+  background:transparent;box-shadow:none;color:var(--ds-ink);filter:none;
+}
+@media (prefers-reduced-motion:reduce){
+  .ds-segmented__thumb{transition:none}
 }
 /* icon sizing from the icons.svg contract (components.css ships .ds-icon-btn,
    not .ds-icon): one dialect, three sizes, stroke inherits the text colour */
@@ -337,6 +475,67 @@ section{margin-bottom:var(--spacing-2xl);scroll-margin-top:var(--spacing-xl)}
 footer{border-top:var(--border-width-hairline) solid var(--g-rule);padding:var(--spacing-lg) 0 var(--spacing-2xl);font-size:var(--typography-size-meta);color:var(--g-muted)}
 footer code{color:var(--g-ink)}
 
+/* sticky-only Surfaces menu + engine CTA: the pitch-surface tabbar pattern — the
+   menu and the duplicate CTA live in the sticky bar alone, so both hide until
+   stuck (the hero CTA covers the unstuck state). Trigger + CTA chrome is the
+   shared shell/components paint; no page-local border or size overrides. */
+.ds-stick:not(.is-stuck) .g-tabbar .ds-smenu{display:none}
+.ds-stick:not(.is-stuck) [data-stick-launch]{display:none}
+/* tab-section rhythm — the wiki pattern (index.html .w-tabbar > #steps +
+   #tabs): the underline parent row carries the row's vertical breathing; the
+   row's hairline divider is the shared underline variant's own border
+   (components.css §5), so no page-local rule is drawn.
+   The secondary pill row below it is the Components family filter — visible
+   only while the Components panel is active (the page script toggles its
+   hidden), wrapping like wiki #tabs; [hidden] needs the explicit rule
+   because .ds-tabs ships display:flex, which beats the UA hide. */
+.g-tabbar>.ds-tabs[data-variant="underline"]{margin-block:var(--spacing-sm) var(--spacing-6)}
+#spec-subtabs{margin-block:var(--spacing-sm) var(--spacing-sm)}
+/* Tight tail below the pills: one small step so the Components panel starts
+   close under the filter row. Token-composed, no new values. When the filter
+   is visible the main column's own top pad drops to the same step (next
+   rule), so pills-to-card lands at ~24px instead of ~56px; other panels keep
+   their 38px underline-to-content rhythm. */
+.ds-stick:has(#spec-subtabs:not([hidden])) + .g-shell .g-main{padding-block-start:var(--spacing-sm)}
+/* pill text axis (wiki #tabs pattern): offset the row by the exact
+   token-derived difference between the rail item inset (2px indicator slot
+   + rail inset) and the pill's own inset (hairline + spacing-sm inline
+   padding), so the first pill's ink meets the rail items' ink. Desktop
+   only: below 900px the rail is a drawer, so there is no rail axis. */
+@media(min-width:901px){#spec-subtabs{margin-inline-start:calc(var(--layout-rail-inset) + var(--border-width-strong) - var(--spacing-sm) - var(--border-width-hairline))}}
+/* tabbar divider to the bottom: the single hairline sits under the main tab
+   row — the baseline the moving ink lands on — instead of between hero and
+   tabs (shell.css §S2 default). Gallery-local: the pitch override below
+   already tints this edge, and the stuck bar reads cleaner with the edge at
+   its content side. */
+.g-tabbar.ds-tabbar{border-block-start:0;border-block-end:var(--border-width-hairline) solid var(--g-rule,var(--ds-rule))}
+#spec-subtabs[hidden]{display:none}
+/* Pill-bar fade — the subtle top-to-bottom ground fade behind the secondary
+   pill row. Scoped with :has so it only paints while the Components filter is
+   visible; other panels keep the flat bar. Unstuck it fades solid ground into
+   the page across the tight tail; stuck it keeps the shell's 94% ground with
+   a 20px paint tail (feather parity) retuned for the tightened 86px bar, so
+   the 124px shared hold (tuned for the old deep tail) no longer overshoots.
+   Token-fed via --ds-bg roles, no new values. */
+.ds-stick:has(#spec-subtabs:not([hidden])){
+  background-image:linear-gradient(to bottom,
+    var(--ds-bg,var(--bg)) 0,
+    var(--ds-bg,var(--bg)) calc(100% - var(--spacing-lg)),
+    transparent 100%)}
+.ds-stick.is-stuck:has(#spec-subtabs:not([hidden])){
+  background-image:linear-gradient(to bottom,
+    color-mix(in srgb,var(--ds-bg,var(--bg)) 94%,transparent) 0,
+    color-mix(in srgb,var(--ds-bg,var(--bg)) 94%,transparent) calc(100% - 20px),
+    transparent 100%)}
+/* pressed family pill: role=group + aria-pressed (not tab semantics), so the
+   shared pill selected rule (components.css §5, aria-selected) never matches —
+   the accent fill + on-accent ink are restated here. No border or size: shape
+   and hairline inherit the shared pill grammar. */
+.ds-tabs[data-variant="pill"] .ds-tab[aria-pressed="true"]{
+  background:var(--ds-accent);
+  color:var(--ds-on-accent);
+}
+
 /* ---------- responsive ---------- */
 @media (max-width:900px){
   /* the active panel's own sub-nav becomes the off-canvas drawer
@@ -346,16 +545,11 @@ footer code{color:var(--g-ink)}
      static list at the top of its panel. */
   .g-shell{display:flex;flex-direction:column}
   .g-main{grid-area:auto;padding-block:var(--spacing-md) var(--spacing-2xl)}
-  /* one scrollable underline strip, left-aligned; the underline shape never changes */
-  .g-tabbar .ds-tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
-  .g-tabbar .ds-tabs::-webkit-scrollbar{display:none}
-  .g-tabbar .ds-tab{flex:0 0 auto}
   .sec-head p{margin-left:0;text-align:left}
   .spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
   .swgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-  .stats{grid-template-columns:1fr;gap:var(--spacing-md)}
   .masthead h1{font-size:var(--typography-size-display)}
   .type-row{grid-template-columns:1fr;gap:var(--spacing-xs)}
   .space-row{grid-template-columns:110px minmax(0,1fr) 72px;gap:var(--spacing-xs)}
@@ -371,12 +565,12 @@ footer code{color:var(--g-ink)}
   .mdot{transition:none}
 }
 </style>
-<link rel="stylesheet" href="pitch-shell.css">
-<link rel="stylesheet" href="gallery-pitch.css">
-<link rel="stylesheet" href="gallery-workbench.css">
-<link rel="stylesheet" href="shell.css">
-<script src="gallery-workbench.js" defer></script>
-<script src="gallery-specimens.js" defer></script>
+<link rel="stylesheet" href="pitch-shell.css?v=2.2.0">
+<link rel="stylesheet" href="gallery-pitch.css?v=2.2.0">
+<link rel="stylesheet" href="gallery-workbench.css?v=2.2.0">
+<link rel="stylesheet" href="shell.css?v=2.2.0">
+<script src="gallery-workbench.js?v=2.2.0" defer></script>
+<script src="gallery-specimens.js?v=2.2.0" defer></script>
 </head>
 <body>
 
@@ -384,21 +578,10 @@ footer code{color:var(--g-ink)}
 
 <header>
   <div class="ds-shell">
-    <div class="ds-stick__title">
-      <a class="ds-stick__brand" href="./index.html">Camera Shots<small>design system</small></a>
-      <div class="ds-stick__tools">
-        <div class="mast-menu"><button class="ds-navtoggle" data-ds-nav-toggle="nav-color" aria-controls="nav-color" aria-expanded="false" aria-label="Open menu" hidden><svg aria-hidden="true" focusable="false"><use href="icons.svg#ds-icon-menu"/></svg></button></div>
-      </div>
-    </div>
     <div class="masthead">
-      <p class="kicker">Design system · rendered from tokens.css · pitch shell</p>
-      <h1>Design System — Camera Shots</h1>
+      <div class="hero-top"><p class="kicker">Design system · rendered from tokens.css · pitch shell</p><div class="hero-actions"><nav class="hero-surfaces" aria-label="Surfaces"><a href="../index.html">Wiki</a><a href="../pitch.html">Pitch</a><a href="./index.html" aria-current="page">Design System</a></nav><a class="ds-launch" href="../engine.html">Launch engine <span aria-hidden="true">→</span></a></div></div>
+      <h1>Design System — <span>Camera Shots</span></h1>
       <p class="mast-lede">Every specimen below is drawn with the custom properties in <code>tokens.css</code>, so what you see is what ships. Three surfaces, one token layer: <b>Wiki</b> (read), <b>Pitch</b> (persuade), <b>Engine</b> (operate).</p>
-      <dl class="stats">
-        <div><dt>Tokens</dt><dd><span class="js-token-count">—</span> · one <code>:root</code> block</dd></div>
-        <div><dt>Surfaces</dt><dd><a href="../index.html">Wiki</a> · <a href="../pitch.html">Pitch</a> · <a href="../engine.html">Engine</a> · <a href="./index.html" aria-current="page">Design System</a></dd></div>
-        <div><dt>Theme maps</dt><dd>Pitch · Wiki light · Wiki dark · Engine</dd></div>
-      </dl>
     </div>
   </div>
 </header>
@@ -416,10 +599,17 @@ footer code{color:var(--g-ink)}
         <div class="ds-menu" id="g-surfaces-menu" role="menu" aria-label="Surfaces" hidden>
           <a class="ds-menu__item" role="menuitem" href="../index.html">Wiki</a>
           <a class="ds-menu__item" role="menuitem" href="../pitch.html">Pitch</a>
-          <a class="ds-menu__item" role="menuitem" href="../engine.html">Engine</a>
           <a class="ds-menu__item" role="menuitem" href="./index.html" aria-current="page">Design System</a>
         </div>
       </div>
+      <a class="ds-launch" data-stick-launch href="../engine.html">Launch engine <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="ds-tabs" id="spec-subtabs" data-variant="pill" role="group" aria-label="Filter components by family" data-spec-filters hidden>
+      <button class="ds-tab" type="button" data-filter="actions" aria-pressed="true">Actions</button>
+      <button class="ds-tab" type="button" data-filter="inputs" aria-pressed="false">Form inputs</button>
+      <button class="ds-tab" type="button" data-filter="navigation" aria-pressed="false">Navigation</button>
+      <button class="ds-tab" type="button" data-filter="feedback" aria-pressed="false">Feedback</button>
+      <button class="ds-tab" type="button" data-filter="surfaces" aria-pressed="false">Surfaces &amp; data</button>
     </div>
   </div>
 </div>
@@ -436,27 +626,25 @@ footer code{color:var(--g-ink)}
       <div class="g-panelbody">
       <nav class="ds-rail" id="nav-color" data-ds-nav aria-label="Color sections">
         <div class="g-rail-group" data-rail-group data-rail-for="color">
-          <p class="ds-rail__label" data-rail-label>Sections</p>
           <div class="g-rail-list" data-rail-list>
-            <a class="ds-nav-item ds-rail__item" href="#color-pitch">Pitch — warm dark</a>
-            <a class="ds-nav-item ds-rail__item" href="#color-wiki-light">Wiki — light</a>
-            <a class="ds-nav-item ds-rail__item" href="#color-wiki-dark">Wiki — dark</a>
-            <a class="ds-nav-item ds-rail__item" href="#color-engine">Engine — surface language</a>
-            <a class="ds-nav-item ds-rail__item" href="#color-engine-overlays">Engine — scrims, washes &amp; overlays</a>
-            <a class="ds-nav-item ds-rail__item" href="#color-semantic">Semantic — status</a>
-            <a class="ds-nav-item ds-rail__item" href="#color-support">Support — print, neutral, diagrams</a>
+            <a class="ds-nav-item ds-rail__item" href="#color-pitch">Pitch</a>
+            <a class="ds-nav-item ds-rail__item" href="#color-wiki-light">Wiki Light</a>
+            <a class="ds-nav-item ds-rail__item" href="#color-wiki-dark">Wiki Dark</a>
+            <a class="ds-nav-item ds-rail__item" href="#color-engine">Engine</a>
+            <a class="ds-nav-item ds-rail__item" href="#color-engine-overlays">Overlays</a>
+            <a class="ds-nav-item ds-rail__item" href="#color-semantic">Status</a>
+            <a class="ds-nav-item ds-rail__item" href="#color-support">Utilities</a>
           </div>
         </div>
       </nav>
       <div class="g-panelcontent">
       <div class="sec-head">
-        <span class="sec-num">01</span>
         <h2 id="color-h">Color</h2>
         <p>Each chip is <code>background:var(--token)</code>. The value under it is computed at runtime, not typed in. The set is curated, not exhaustive: <code>--color-engine-surface-deep</code>, <code>--color-engine-canvas</code>, <code>--color-engine-divider-strong</code>, <code>--color-engine-overlay-scrim</code> and <code>--color-pro-tool-hover</code> ship and are consumed in place, and get their own rows in Phase 2's specimen pass.</p>
       </div>
 
       <div class="swgroup">
-        <div class="swgroup-head"><h3 id="color-pitch">Pitch — warm dark</h3><span class="tag">—</span></div>
+        <div class="swgroup-head"><h3 id="color-pitch">Pitch</h3><span class="tag">—</span></div>
         <div class="swgrid">
           <div class="sw" data-token="color.pitch.bg"><span class="sw-chip" style="background:var(--color-pitch-bg)"></span><code>--color-pitch-bg</code><span class="sw-val" data-live="--color-pitch-bg" data-token-value>—</span></div>
           <div class="sw" data-token="color.pitch.surface.1"><span class="sw-chip" style="background:var(--color-pitch-surface-1)"></span><code>--color-pitch-surface-1</code><span class="sw-val" data-live="--color-pitch-surface-1" data-token-value>—</span></div>
@@ -477,7 +665,7 @@ footer code{color:var(--g-ink)}
       </div>
 
       <div class="swgroup">
-        <div class="swgroup-head"><h3 id="color-wiki-light">Wiki — light</h3><span class="tag">—</span></div>
+        <div class="swgroup-head"><h3 id="color-wiki-light">Wiki Light</h3><span class="tag">—</span></div>
         <div class="swgrid">
           <div class="sw" data-token="color.wiki.light.bg"><span class="sw-chip" style="background:var(--color-wiki-light-bg)"></span><code>--color-wiki-light-bg</code><span class="sw-val" data-live="--color-wiki-light-bg" data-token-value>—</span></div>
           <div class="sw" data-token="color.wiki.light.card"><span class="sw-chip" style="background:var(--color-wiki-light-card)"></span><code>--color-wiki-light-card</code><span class="sw-val" data-live="--color-wiki-light-card" data-token-value>—</span></div>
@@ -491,7 +679,7 @@ footer code{color:var(--g-ink)}
       </div>
 
       <div class="swgroup">
-        <div class="swgroup-head"><h3 id="color-wiki-dark">Wiki — dark</h3><span class="tag">—</span></div>
+        <div class="swgroup-head"><h3 id="color-wiki-dark">Wiki Dark</h3><span class="tag">—</span></div>
         <div class="swgrid">
           <div class="sw" data-token="color.wiki.dark.bg"><span class="sw-chip" style="background:var(--color-wiki-dark-bg)"></span><code>--color-wiki-dark-bg</code><span class="sw-val" data-live="--color-wiki-dark-bg" data-token-value>—</span></div>
           <div class="sw" data-token="color.wiki.dark.card"><span class="sw-chip" style="background:var(--color-wiki-dark-card)"></span><code>--color-wiki-dark-card</code><span class="sw-val" data-live="--color-wiki-dark-card" data-token-value>—</span></div>
@@ -505,7 +693,7 @@ footer code{color:var(--g-ink)}
       </div>
 
       <div class="swgroup">
-        <div class="swgroup-head"><h3 id="color-engine">Engine — surface language</h3><span class="tag">—</span></div>
+        <div class="swgroup-head"><h3 id="color-engine">Engine</h3><span class="tag">—</span></div>
         <div class="swgrid">
           <div class="sw" data-token="color.engine.tool"><span class="sw-chip" style="background:var(--color-engine-tool)"></span><code>--color-engine-tool</code><span class="sw-val" data-live="--color-engine-tool" data-token-value>—</span></div>
           <div class="sw" data-token="color.engine.accent"><span class="sw-chip" style="background:var(--color-engine-accent)"></span><code>--color-engine-accent</code><span class="sw-val" data-live="--color-engine-accent" data-token-value>—</span></div>
@@ -524,7 +712,7 @@ footer code{color:var(--g-ink)}
       </div>
 
       <div class="swgroup">
-        <div class="swgroup-head"><h3 id="color-engine-overlays">Engine — scrims, washes &amp; overlays</h3><span class="tag">—</span></div>
+        <div class="swgroup-head"><h3 id="color-engine-overlays">Overlays</h3><span class="tag">—</span></div>
         <div class="swgrid compact">
           <div class="sw" data-token="color.engine.scrim"><span class="sw-chip" style="background:var(--color-engine-scrim)"></span><code>--color-engine-scrim</code><span class="sw-val" data-live="--color-engine-scrim" data-token-value>—</span></div>
           <div class="sw" data-token="color.engine.scrim.strong"><span class="sw-chip" style="background:var(--color-engine-scrim-strong)"></span><code>--color-engine-scrim-strong</code><span class="sw-val" data-live="--color-engine-scrim-strong" data-token-value>—</span></div>
@@ -534,7 +722,7 @@ footer code{color:var(--g-ink)}
       </div>
 
       <div class="swgroup">
-        <div class="swgroup-head"><h3 id="color-semantic">Semantic — status</h3><span class="tag">—</span></div>
+        <div class="swgroup-head"><h3 id="color-semantic">Status</h3><span class="tag">—</span></div>
         <div class="swgrid">
           <div class="sw" data-token="color.status.success"><span class="sw-chip" style="background:var(--color-status-success)"></span><code>--color-status-success</code><span class="sw-val" data-live="--color-status-success" data-token-value>—</span></div>
           <div class="sw" data-token="color.status.danger"><span class="sw-chip" style="background:var(--color-status-danger)"></span><code>--color-status-danger</code><span class="sw-val" data-live="--color-status-danger" data-token-value>—</span></div>
@@ -544,7 +732,7 @@ footer code{color:var(--g-ink)}
       </div>
 
       <div class="swgroup">
-        <div class="swgroup-head"><h3 id="color-support">Support — print, neutral, diagrams</h3><span class="tag">—</span></div>
+        <div class="swgroup-head"><h3 id="color-support">Utilities</h3><span class="tag">—</span></div>
         <div class="swgrid compact">
           <div class="sw" data-token="color.print.rule"><span class="sw-chip" style="background:var(--color-print-rule)"></span><code>--color-print-rule</code><span class="sw-val" data-live="--color-print-rule" data-token-value>—</span></div>
           <div class="sw" data-token="color.print.body"><span class="sw-chip" style="background:var(--color-print-body)"></span><code>--color-print-body</code><span class="sw-val" data-live="--color-print-body" data-token-value>—</span></div>
@@ -568,7 +756,6 @@ footer code{color:var(--g-ink)}
       <div class="g-panelbody">
       <nav class="ds-rail" id="nav-type" data-ds-nav aria-label="Type sections">
         <div class="g-rail-group" data-rail-group data-rail-for="type">
-          <p class="ds-rail__label" data-rail-label>Sections</p>
           <div class="g-rail-list" data-rail-list>
             <a class="ds-nav-item ds-rail__item" href="#type-display">Display</a>
             <a class="ds-nav-item ds-rail__item" href="#type-headings">Headings</a>
@@ -580,7 +767,6 @@ footer code{color:var(--g-ink)}
       </nav>
       <div class="g-panelcontent">
       <div class="sec-head">
-        <span class="sec-num">02</span>
         <h2 id="type-h">Type</h2>
         <p>The shipped scale, set in the two shipped families. One sans carries all text; one mono carries labels, numbers and code. Nothing else is loaded, and hierarchy is size, weight and tracking.</p>
       </div>
@@ -671,7 +857,6 @@ footer code{color:var(--g-ink)}
       <div class="g-panelbody">
       <nav class="ds-rail" id="nav-space" data-ds-nav aria-label="Space and consistency sections">
         <div class="g-rail-group" data-rail-group data-rail-for="space-consistency">
-          <p class="ds-rail__label" data-rail-label>Sections</p>
           <div class="g-rail-list" data-rail-list>
             <a class="ds-nav-item ds-rail__item" href="#space">Space</a>
             <a class="ds-nav-item ds-rail__item" href="#space-shape">Shape / Radius</a>
@@ -684,7 +869,6 @@ footer code{color:var(--g-ink)}
       </nav>
       <div class="g-panelcontent">
       <div class="sec-head">
-        <span class="sec-num">03</span>
         <h2 id="space-consistency-h">Space &amp; consistency</h2>
         <p>One 4px base, one touch floor, and the cross-surface proof that every page honors them. Spacing, radius, layering and touch are token ladders; the matrix measures the shipped pages against those tokens at render.</p>
       </div>
@@ -913,51 +1097,48 @@ footer code{color:var(--g-ink)}
       </div><!-- /.g-panelbody -->
     </section>
 
-    <!-- ============ 04 COMPONENTS ============ -->
+    <!-- ============ 04 COMPONENTS ============ --
+      Pills + rail: the sticky secondary pill row (#spec-subtabs, wiki #tabs
+      pattern) filters the 21 article.comp blocks by family — no All state,
+      the first family (actions) is the default; the left rail
+      (nav#nav-specimens, the same .g-panelbody pattern as the other panels)
+      lists ONLY the active family's links and is pruned to the visible
+      family on each filter pass (gallery-specimens.js, inline display);
+      the rail scrollspy (aria-current) rebinds to the visible links per
+      pass, and a deep link to a card auto-selects its family. -->
     <section class="ds-tabpanel" id="specimens" role="tabpanel" aria-labelledby="tab-specimens" tabindex="0" hidden>
-      <!-- per-panel sub-nav: the flat block list replaces the old top "Jump to"
-           index, so the panel reads bar → left nav → blocks. Same 20 anchors,
-           document order, comp-head labels. -->
       <div class="g-panelbody">
-      <nav class="ds-rail" id="nav-specimens" data-ds-nav aria-label="Component blocks">
+      <nav class="ds-rail" id="nav-specimens" data-ds-nav aria-label="Component sections">
         <div class="g-rail-group" data-rail-group data-rail-for="specimens">
-          <p class="ds-rail__label" data-rail-label>Blocks</p>
           <div class="g-rail-list" data-rail-list>
-            <a class="ds-nav-item ds-rail__item" href="#spec-btn">Button</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-icon-btn">Icon button</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-field">Field</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-switch">Switch</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-tabs">Tabs</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-navigation">Navigation grammar</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-chip">Chip</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-badge">Badge</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-card">Card</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-surface">Surface</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-table">Table</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-drawer">Drawer</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-dialog">Dialog</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-menu">Menu</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-toast">Toast</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-empty">Empty state</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-progress">Progress</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-tooltip">Tooltip</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-nav">Pager · nav item · theme toggle</a>
-            <a class="ds-nav-item ds-rail__item" href="#spec-copy">Copy field</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-btn" data-family="actions">Button</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-icon-btn" data-family="actions">Icon button</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-field" data-family="inputs">Field</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-switch" data-family="inputs">Switch</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-tabs" data-family="navigation">Tabs</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-navigation" data-family="navigation">Navigation</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-chip" data-family="actions">Chip</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-badge" data-family="feedback">Badge</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-card" data-family="surfaces">Card</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-surface" data-family="surfaces">Surface</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-table" data-family="surfaces">Table</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-drawer" data-family="surfaces">Drawer</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-dialog" data-family="surfaces">Dialog</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-menu" data-family="surfaces">Menu</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-toast" data-family="feedback">Toast</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-empty" data-family="feedback">Empty state</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-progress" data-family="feedback">Progress</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-tooltip" data-family="feedback">Tooltip</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-nav" data-family="navigation">Pager</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-copy" data-family="inputs">Copy field</a>
+            <a class="ds-nav-item ds-rail__item" href="#spec-segmented" data-family="inputs">Segmented</a>
           </div>
         </div>
       </nav>
       <div class="g-panelcontent">
-      <div class="sec-head">
-        <span class="sec-num">04</span>
-        <h2 id="specimens-h">Components</h2>
-        <p><span class="js-block-count">—</span> blocks · <span class="js-theme-count">—</span> theme wrappers · <span class="js-state-count">—</span> static states</p>
-      </div>
 
-      <p class="sec-intro">The shipped library, drawn once per theme map in <code>tokens.css</code>: only <code>data-ds-theme</code> changes between the four cells, so a role token that fails to resolve shows as a hole. Rest, hover, focus and disabled are static <code>[data-state]</code> cells on real controls, so Tab reaches them. <code>components.js</code> is loaded with <code>data-ds-manual</code>.</p>
-
-      <article class="comp" id="spec-btn" data-specimen="btn" data-usage-component="btn" data-family="controls">
+      <article class="comp" id="spec-btn" data-specimen="btn" data-usage-component="btn" data-family="actions">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">01</span><span class="comp-family">controls</span></p>
           <h3>Button</h3>
           <p class="comp-role">Action trigger — one primary per view.</p>
           <span class="comp-status" data-status>—</span>
@@ -971,12 +1152,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-btn-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Button themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-btn-theme-pitch" aria-controls="spec-btn-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-btn-theme-wiki-light" aria-controls="spec-btn-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-btn-theme-wiki-dark" aria-controls="spec-btn-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-btn-theme-engine" aria-controls="spec-btn-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Button themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-btn-theme-pitch" aria-controls="spec-btn-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-btn-theme-wiki-light" aria-controls="spec-btn-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-btn-theme-wiki-dark" aria-controls="spec-btn-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-btn-theme-engine" aria-controls="spec-btn-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1017,12 +1197,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-icon-btn" data-specimen="icon-btn" data-usage-component="icon-btn" data-family="controls">
+      <article class="comp" id="spec-icon-btn" data-specimen="icon-btn" data-usage-component="icon-btn" data-family="actions">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">02</span><span class="comp-family">controls</span></p>
           <h3>Icon button</h3>
           <p class="comp-role">Square icon-only action; the label lives in aria-label.</p>
           <span class="comp-status" data-status>—</span>
@@ -1036,12 +1215,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-icon-btn-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Icon button themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-icon-btn-theme-pitch" aria-controls="spec-icon-btn-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-icon-btn-theme-wiki-light" aria-controls="spec-icon-btn-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-icon-btn-theme-wiki-dark" aria-controls="spec-icon-btn-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-icon-btn-theme-engine" aria-controls="spec-icon-btn-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Icon button themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-icon-btn-theme-pitch" aria-controls="spec-icon-btn-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-icon-btn-theme-wiki-light" aria-controls="spec-icon-btn-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-icon-btn-theme-wiki-dark" aria-controls="spec-icon-btn-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-icon-btn-theme-engine" aria-controls="spec-icon-btn-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1078,12 +1256,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-field" data-specimen="field" data-usage-component="field" data-family="input">
+      <article class="comp" id="spec-field" data-specimen="field" data-usage-component="field" data-family="inputs">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">03</span><span class="comp-family">input</span></p>
           <h3>Field</h3>
           <p class="comp-role">Label, control and note as one compound row; invalid is a first-class state.</p>
           <span class="comp-status" data-status>—</span>
@@ -1097,12 +1274,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-field-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Field themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-field-theme-pitch" aria-controls="spec-field-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-field-theme-wiki-light" aria-controls="spec-field-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-field-theme-wiki-dark" aria-controls="spec-field-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-field-theme-engine" aria-controls="spec-field-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Field themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-field-theme-pitch" aria-controls="spec-field-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-field-theme-wiki-light" aria-controls="spec-field-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-field-theme-wiki-dark" aria-controls="spec-field-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-field-theme-engine" aria-controls="spec-field-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1155,12 +1331,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-switch" data-specimen="switch" data-usage-component="switch" data-family="input">
+      <article class="comp" id="spec-switch" data-specimen="switch" data-usage-component="switch" data-family="inputs">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">04</span><span class="comp-family">input</span></p>
           <h3>Switch</h3>
           <p class="comp-role">Binary toggle on a real checkbox — form-submittable and keyboard-native.</p>
           <span class="comp-status" data-status>—</span>
@@ -1174,12 +1349,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-switch-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Switch themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-switch-theme-pitch" aria-controls="spec-switch-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-switch-theme-wiki-light" aria-controls="spec-switch-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-switch-theme-wiki-dark" aria-controls="spec-switch-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-switch-theme-engine" aria-controls="spec-switch-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Switch themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-switch-theme-pitch" aria-controls="spec-switch-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-switch-theme-wiki-light" aria-controls="spec-switch-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-switch-theme-wiki-dark" aria-controls="spec-switch-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-switch-theme-engine" aria-controls="spec-switch-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1216,12 +1390,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-tabs" data-specimen="tabs" data-usage-component="tabs" data-family="controls">
+      <article class="comp" id="spec-tabs" data-specimen="tabs" data-usage-component="tabs" data-family="navigation">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">05</span><span class="comp-family">controls</span></p>
           <h3>Tabs</h3>
           <p class="comp-role">Underline parent mains switch the panel, like the pitch Doc Tabs; every main panel nests its own flat left sub-nav with real sub-sections. Pill sits in one labelled secondary row.</p>
           <span class="comp-status" data-status>—</span>
@@ -1235,12 +1408,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-tabs-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Tabs themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tabs-theme-pitch" aria-controls="spec-tabs-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tabs-theme-wiki-light" aria-controls="spec-tabs-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tabs-theme-wiki-dark" aria-controls="spec-tabs-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tabs-theme-engine" aria-controls="spec-tabs-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Tabs themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tabs-theme-pitch" aria-controls="spec-tabs-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tabs-theme-wiki-light" aria-controls="spec-tabs-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tabs-theme-wiki-dark" aria-controls="spec-tabs-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tabs-theme-engine" aria-controls="spec-tabs-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1393,12 +1565,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-navigation" data-specimen="navigation" data-usage-component="navigation" data-family="controls" data-legacy="dot">
+      <article class="comp" id="spec-navigation" data-specimen="navigation" data-usage-component="navigation" data-family="navigation" data-legacy="dot">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">06</span><span class="comp-family">controls</span></p>
           <h3>Navigation grammar</h3>
           <p class="comp-role">Pill tabs and the flat rail item are the two navigation shapes.</p>
           <span class="comp-status" data-status>—</span>
@@ -1412,12 +1583,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-navigation-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Navigation grammar themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-navigation-theme-pitch" aria-controls="spec-navigation-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-navigation-theme-wiki-light" aria-controls="spec-navigation-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-navigation-theme-wiki-dark" aria-controls="spec-navigation-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-navigation-theme-engine" aria-controls="spec-navigation-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Navigation grammar themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-navigation-theme-pitch" aria-controls="spec-navigation-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-navigation-theme-wiki-light" aria-controls="spec-navigation-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-navigation-theme-wiki-dark" aria-controls="spec-navigation-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-navigation-theme-engine" aria-controls="spec-navigation-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1490,12 +1660,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-chip" data-specimen="chip" data-usage-component="chip" data-family="controls">
+      <article class="comp" id="spec-chip" data-specimen="chip" data-usage-component="chip" data-family="actions">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">07</span><span class="comp-family">controls</span></p>
           <h3>Chip</h3>
           <p class="comp-role">Compact toggle or filter with an optional count.</p>
           <span class="comp-status" data-status>—</span>
@@ -1509,12 +1678,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-chip-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Chip themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-chip-theme-pitch" aria-controls="spec-chip-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-chip-theme-wiki-light" aria-controls="spec-chip-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-chip-theme-wiki-dark" aria-controls="spec-chip-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-chip-theme-engine" aria-controls="spec-chip-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Chip themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-chip-theme-pitch" aria-controls="spec-chip-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-chip-theme-wiki-light" aria-controls="spec-chip-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-chip-theme-wiki-dark" aria-controls="spec-chip-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-chip-theme-engine" aria-controls="spec-chip-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1551,12 +1719,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-badge" data-specimen="badge" data-usage-component="badge" data-family="feedback">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">08</span><span class="comp-family">feedback</span></p>
           <h3>Badge</h3>
           <p class="comp-role">Passive status marker; never the only signal for an action.</p>
           <span class="comp-status" data-status>—</span>
@@ -1570,12 +1737,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-badge-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Badge themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-badge-theme-pitch" aria-controls="spec-badge-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-badge-theme-wiki-light" aria-controls="spec-badge-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-badge-theme-wiki-dark" aria-controls="spec-badge-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-badge-theme-engine" aria-controls="spec-badge-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Badge themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-badge-theme-pitch" aria-controls="spec-badge-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-badge-theme-wiki-light" aria-controls="spec-badge-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-badge-theme-wiki-dark" aria-controls="spec-badge-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-badge-theme-engine" aria-controls="spec-badge-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1608,12 +1774,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-card" data-specimen="card" data-usage-component="card" data-family="surfaces">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">09</span><span class="comp-family">surfaces</span></p>
           <h3>Card</h3>
           <p class="comp-role">Hairline container for a summary; no product page renders it yet.</p>
           <span class="comp-status" data-status>—</span>
@@ -1627,12 +1792,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-card-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Card themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-card-theme-pitch" aria-controls="spec-card-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-card-theme-wiki-light" aria-controls="spec-card-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-card-theme-wiki-dark" aria-controls="spec-card-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-card-theme-engine" aria-controls="spec-card-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Card themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-card-theme-pitch" aria-controls="spec-card-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-card-theme-wiki-light" aria-controls="spec-card-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-card-theme-wiki-dark" aria-controls="spec-card-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-card-theme-engine" aria-controls="spec-card-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1669,12 +1833,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-surface" data-specimen="surface" data-usage-component="surface" data-family="surfaces">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">10</span><span class="comp-family">surfaces</span></p>
           <h3>Surface</h3>
           <p class="comp-role">The role-mapped panel primitive behind every raised or inset block.</p>
           <span class="comp-status" data-status>—</span>
@@ -1688,12 +1851,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-surface-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Surface themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-surface-theme-pitch" aria-controls="spec-surface-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-surface-theme-wiki-light" aria-controls="spec-surface-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-surface-theme-wiki-dark" aria-controls="spec-surface-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-surface-theme-engine" aria-controls="spec-surface-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Surface themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-surface-theme-pitch" aria-controls="spec-surface-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-surface-theme-wiki-light" aria-controls="spec-surface-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-surface-theme-wiki-dark" aria-controls="spec-surface-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-surface-theme-engine" aria-controls="spec-surface-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1734,12 +1896,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-table" data-specimen="table" data-usage-component="table" data-family="data">
+      <article class="comp" id="spec-table" data-specimen="table" data-usage-component="table" data-family="surfaces">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">11</span><span class="comp-family">data</span></p>
           <h3>Table</h3>
           <p class="comp-role">Dense rows that stack under the container query on narrow cells.</p>
           <span class="comp-status" data-status>—</span>
@@ -1753,12 +1914,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-table-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Table themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-table-theme-pitch" aria-controls="spec-table-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-table-theme-wiki-light" aria-controls="spec-table-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-table-theme-wiki-dark" aria-controls="spec-table-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-table-theme-engine" aria-controls="spec-table-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Table themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-table-theme-pitch" aria-controls="spec-table-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-table-theme-wiki-light" aria-controls="spec-table-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-table-theme-wiki-dark" aria-controls="spec-table-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-table-theme-engine" aria-controls="spec-table-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1827,12 +1987,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-drawer" data-specimen="drawer" data-usage-component="drawer" data-family="surfaces">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">12</span><span class="comp-family">surfaces</span></p>
           <h3>Drawer</h3>
           <p class="comp-role">Off-canvas panel for secondary work; wide variant for long forms.</p>
           <span class="comp-status" data-status>—</span>
@@ -1846,12 +2005,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-drawer-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Drawer themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-drawer-theme-pitch" aria-controls="spec-drawer-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-drawer-theme-wiki-light" aria-controls="spec-drawer-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-drawer-theme-wiki-dark" aria-controls="spec-drawer-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-drawer-theme-engine" aria-controls="spec-drawer-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Drawer themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-drawer-theme-pitch" aria-controls="spec-drawer-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-drawer-theme-wiki-light" aria-controls="spec-drawer-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-drawer-theme-wiki-dark" aria-controls="spec-drawer-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-drawer-theme-engine" aria-controls="spec-drawer-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1900,12 +2058,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-dialog" data-specimen="dialog" data-usage-component="dialog" data-family="surfaces">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">13</span><span class="comp-family">surfaces</span></p>
           <h3>Dialog</h3>
           <p class="comp-role">Modal decision point with scrim, box and focus trap.</p>
           <span class="comp-status" data-status>—</span>
@@ -1919,12 +2076,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-dialog-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Dialog themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-dialog-theme-pitch" aria-controls="spec-dialog-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-dialog-theme-wiki-light" aria-controls="spec-dialog-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-dialog-theme-wiki-dark" aria-controls="spec-dialog-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-dialog-theme-engine" aria-controls="spec-dialog-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Dialog themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-dialog-theme-pitch" aria-controls="spec-dialog-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-dialog-theme-wiki-light" aria-controls="spec-dialog-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-dialog-theme-wiki-dark" aria-controls="spec-dialog-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-dialog-theme-engine" aria-controls="spec-dialog-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -1989,12 +2145,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-menu" data-specimen="menu" data-usage-component="menu" data-family="surfaces">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">14</span><span class="comp-family">surfaces</span></p>
           <h3>Menu</h3>
           <p class="comp-role">Command list anchored to a trigger; danger and armed rows.</p>
           <span class="comp-status" data-status>—</span>
@@ -2008,12 +2163,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-menu-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Menu themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-menu-theme-pitch" aria-controls="spec-menu-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-menu-theme-wiki-light" aria-controls="spec-menu-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-menu-theme-wiki-dark" aria-controls="spec-menu-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-menu-theme-engine" aria-controls="spec-menu-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Menu themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-menu-theme-pitch" aria-controls="spec-menu-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-menu-theme-wiki-light" aria-controls="spec-menu-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-menu-theme-wiki-dark" aria-controls="spec-menu-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-menu-theme-engine" aria-controls="spec-menu-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -2046,12 +2200,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-toast" data-specimen="toast" data-usage-component="toast" data-family="feedback">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">15</span><span class="comp-family">feedback</span></p>
           <h3>Toast</h3>
           <p class="comp-role">Transient confirmation with one action; never the only record.</p>
           <span class="comp-status" data-status>—</span>
@@ -2065,12 +2218,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-toast-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Toast themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-toast-theme-pitch" aria-controls="spec-toast-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-toast-theme-wiki-light" aria-controls="spec-toast-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-toast-theme-wiki-dark" aria-controls="spec-toast-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-toast-theme-engine" aria-controls="spec-toast-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Toast themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-toast-theme-pitch" aria-controls="spec-toast-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-toast-theme-wiki-light" aria-controls="spec-toast-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-toast-theme-wiki-dark" aria-controls="spec-toast-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-toast-theme-engine" aria-controls="spec-toast-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -2103,12 +2255,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-empty" data-specimen="empty" data-usage-component="empty" data-family="feedback">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">16</span><span class="comp-family">feedback</span></p>
           <h3>Empty state</h3>
           <p class="comp-role">Holds the space when a collection has no rows yet.</p>
           <span class="comp-status" data-status>—</span>
@@ -2122,12 +2273,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-empty-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Empty state themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-empty-theme-pitch" aria-controls="spec-empty-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-empty-theme-wiki-light" aria-controls="spec-empty-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-empty-theme-wiki-dark" aria-controls="spec-empty-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-empty-theme-engine" aria-controls="spec-empty-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Empty state themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-empty-theme-pitch" aria-controls="spec-empty-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-empty-theme-wiki-light" aria-controls="spec-empty-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-empty-theme-wiki-dark" aria-controls="spec-empty-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-empty-theme-engine" aria-controls="spec-empty-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -2164,12 +2314,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-progress" data-specimen="progress" data-usage-component="progress" data-family="feedback">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">17</span><span class="comp-family">feedback</span></p>
           <h3>Progress</h3>
           <p class="comp-role">Determinate progress; aria-valuenow drives the bar width.</p>
           <span class="comp-status" data-status>—</span>
@@ -2183,12 +2332,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-progress-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Progress themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-progress-theme-pitch" aria-controls="spec-progress-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-progress-theme-wiki-light" aria-controls="spec-progress-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-progress-theme-wiki-dark" aria-controls="spec-progress-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-progress-theme-engine" aria-controls="spec-progress-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Progress themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-progress-theme-pitch" aria-controls="spec-progress-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-progress-theme-wiki-light" aria-controls="spec-progress-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-progress-theme-wiki-dark" aria-controls="spec-progress-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-progress-theme-engine" aria-controls="spec-progress-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -2229,12 +2377,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
       <article class="comp" id="spec-tooltip" data-specimen="tooltip" data-usage-component="tooltip" data-family="feedback">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">18</span><span class="comp-family">feedback</span></p>
           <h3>Tooltip</h3>
           <p class="comp-role">Short hover or focus hint; never for essential copy.</p>
           <span class="comp-status" data-status>—</span>
@@ -2248,12 +2395,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-tooltip-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Tooltip themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tooltip-theme-pitch" aria-controls="spec-tooltip-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tooltip-theme-wiki-light" aria-controls="spec-tooltip-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tooltip-theme-wiki-dark" aria-controls="spec-tooltip-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-tooltip-theme-engine" aria-controls="spec-tooltip-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Tooltip themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tooltip-theme-pitch" aria-controls="spec-tooltip-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tooltip-theme-wiki-light" aria-controls="spec-tooltip-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tooltip-theme-wiki-dark" aria-controls="spec-tooltip-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-tooltip-theme-engine" aria-controls="spec-tooltip-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -2286,12 +2432,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-nav" data-specimen="nav" data-usage-component="nav" data-family="controls" data-legacy="dot">
+      <article class="comp" id="spec-nav" data-specimen="nav" data-usage-component="nav" data-family="navigation" data-legacy="dot">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">19</span><span class="comp-family">controls</span></p>
           <h3>Pager · nav item · theme toggle</h3>
           <p class="comp-role">Pager, flat rail item and theme toggle in one navigation block.</p>
           <span class="comp-status" data-status>—</span>
@@ -2305,12 +2450,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-nav-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Pager · nav item · theme toggle themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-nav-theme-pitch" aria-controls="spec-nav-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-nav-theme-wiki-light" aria-controls="spec-nav-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-nav-theme-wiki-dark" aria-controls="spec-nav-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-nav-theme-engine" aria-controls="spec-nav-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Pager · nav item · theme toggle themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-nav-theme-pitch" aria-controls="spec-nav-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-nav-theme-wiki-light" aria-controls="spec-nav-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-nav-theme-wiki-dark" aria-controls="spec-nav-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-nav-theme-engine" aria-controls="spec-nav-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -2351,12 +2495,11 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
-      <article class="comp" id="spec-copy" data-specimen="copy" data-usage-component="copy" data-family="input">
+      <article class="comp" id="spec-copy" data-specimen="copy" data-usage-component="copy" data-family="inputs">
         <header class="comp-head">
-          <p class="comp-eyebrow"><span class="comp-index">20</span><span class="comp-family">input</span></p>
           <h3>Copy field</h3>
           <p class="comp-role">Read-only value with a one-click copy action.</p>
           <span class="comp-status" data-status>—</span>
@@ -2370,12 +2513,11 @@ footer code{color:var(--g-ink)}
         </dl>
         <div class="comp-band comp-band--themes" data-band="themes">
           <div class="comp-caption">
-            <h4 id="spec-copy-themes">Themes</h4>
-            <div class="ds-tabs comp-theme-tabs" data-variant="pill" role="tablist" aria-label="Copy field themes">
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-copy-theme-pitch" aria-controls="spec-copy-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-copy-theme-wiki-light" aria-controls="spec-copy-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-copy-theme-wiki-dark" aria-controls="spec-copy-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
-              <button class="ds-tab" data-ds-compact type="button" role="tab" id="spec-copy-theme-engine" aria-controls="spec-copy-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Copy field themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-copy-theme-pitch" aria-controls="spec-copy-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-copy-theme-wiki-light" aria-controls="spec-copy-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-copy-theme-wiki-dark" aria-controls="spec-copy-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-copy-theme-engine" aria-controls="spec-copy-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
             </div>
           </div>
           <div class="comp-themes">
@@ -2408,7 +2550,78 @@ footer code{color:var(--g-ink)}
           </div>
         </div>
         <footer class="comp-foot" data-band="footer">
-          <a class="comp-source" href="components.css">components.css <span data-usage-source>§—</span></a>
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
+        </footer>
+      </article>
+      <article class="comp" id="spec-segmented" data-specimen="segmented" data-usage-component="segmented" data-family="inputs">
+        <header class="comp-head">
+          <h3>Segmented</h3>
+          <p class="comp-role">Compact single-row toggle — the active segment carries the accent thumb, or a raised neutral chip with data-tone="neutral".</p>
+          <span class="comp-status" data-status>—</span>
+          <a class="comp-anchor" href="#spec-segmented" aria-label="Link to Segmented">#</a>
+        </header>
+        <dl class="comp-facts">
+          <div class="comp-fact"><dt>Variants</dt><dd data-usage="variants">2-segment · 3-segment · accent · neutral</dd></div>
+          <div class="comp-fact"><dt>States</dt><dd data-usage="states">disabled · focus · hover</dd></div>
+          <div class="comp-fact"><dt>Sizes</dt><dd data-usage="sizes">small · xs</dd></div>
+          <div class="comp-fact comp-fact--instances"><dt>Instances</dt><dd><span data-usage="reach">—</span><span class="comp-fact-sep" aria-hidden="true">—</span><span class="comp-fact-surfaces" data-usage-surfaces><a href="../index.html">Wiki <b data-usage-count="wiki">—</b></a><span class="comp-dot" aria-hidden="true">·</span><a href="../pitch.html">Pitch <b data-usage-count="pitch">—</b></a><span class="comp-dot" aria-hidden="true">·</span><a href="../engine.html">Engine <b data-usage-count="engine">—</b></a></span></dd></div>
+        </dl>
+        <div class="comp-band comp-band--themes" data-band="themes">
+          <div class="comp-caption">
+            <div class="ds-segmented comp-theme-tabs" data-size="small" data-tone="neutral" role="tablist" aria-label="Segmented themes">
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-segmented-theme-pitch" aria-controls="spec-segmented-panel-pitch" aria-selected="true" tabindex="0">Pitch</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-segmented-theme-wiki-light" aria-controls="spec-segmented-panel-wiki-light" aria-selected="false" tabindex="-1">Wiki light</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-segmented-theme-wiki-dark" aria-controls="spec-segmented-panel-wiki-dark" aria-selected="false" tabindex="-1">Wiki dark</button>
+              <button class="ds-segmented__seg" type="button" role="tab" id="spec-segmented-theme-engine" aria-controls="spec-segmented-panel-engine" aria-selected="false" tabindex="-1">Engine</button>
+            </div>
+          </div>
+          <div class="comp-themes">
+        <div class="spec-cell" role="tabpanel" id="spec-segmented-panel-pitch" aria-labelledby="spec-segmented-theme-pitch" tabindex="0" data-ds-theme="pitch" data-surface="pitch" data-ds-density="pitch">
+          <span class="kicker">pitch</span>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range hover"><button class="ds-segmented__seg" type="button" data-state="hover" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range focus"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" data-state="focus" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power disabled"><button class="ds-segmented__seg" type="button" aria-pressed="false" disabled>Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true" disabled>On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="xs" role="group" aria-label="Range extra small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" data-tone="neutral" role="group" aria-label="Power neutral"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+        </div>
+        <div class="spec-cell" role="tabpanel" id="spec-segmented-panel-wiki-light" aria-labelledby="spec-segmented-theme-wiki-light" tabindex="0" hidden data-ds-theme="wiki-light" data-surface="wiki-light">
+          <span class="kicker">wiki-light</span>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range hover"><button class="ds-segmented__seg" type="button" data-state="hover" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range focus"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" data-state="focus" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power disabled"><button class="ds-segmented__seg" type="button" aria-pressed="false" disabled>Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true" disabled>On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="xs" role="group" aria-label="Range extra small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" data-tone="neutral" role="group" aria-label="Power neutral"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+        </div>
+        <div class="spec-cell" role="tabpanel" id="spec-segmented-panel-wiki-dark" aria-labelledby="spec-segmented-theme-wiki-dark" tabindex="0" hidden data-ds-theme="wiki-dark" data-surface="wiki-dark">
+          <span class="kicker">wiki-dark</span>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range hover"><button class="ds-segmented__seg" type="button" data-state="hover" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range focus"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" data-state="focus" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power disabled"><button class="ds-segmented__seg" type="button" aria-pressed="false" disabled>Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true" disabled>On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="xs" role="group" aria-label="Range extra small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" data-tone="neutral" role="group" aria-label="Power neutral"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+        </div>
+        <div class="spec-cell" role="tabpanel" id="spec-segmented-panel-engine" aria-labelledby="spec-segmented-theme-engine" tabindex="0" hidden data-ds-theme="engine" data-surface="engine" data-ds-density="engine">
+          <span class="kicker">engine</span>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" role="group" aria-label="Range hover"><button class="ds-segmented__seg" type="button" data-state="hover" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range focus"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" data-state="focus" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Power disabled"><button class="ds-segmented__seg" type="button" aria-pressed="false" disabled>Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true" disabled>On</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="xs" role="group" aria-label="Range extra small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div><div class="ds-segmented" data-size="small" role="group" aria-label="Range small"><button class="ds-segmented__seg" type="button" aria-pressed="false">Day</button><button class="ds-segmented__seg" type="button" aria-pressed="true">Week</button><button class="ds-segmented__seg" type="button" aria-pressed="false">Month</button></div></div>
+          <div class="spec-row"><div class="ds-segmented" data-size="small" data-tone="neutral" role="group" aria-label="Power neutral"><button class="ds-segmented__seg" type="button" aria-pressed="false">Off</button><button class="ds-segmented__seg" type="button" aria-pressed="true">On</button></div></div>
+        </div>
+          </div>
+        </div>
+        <div class="comp-band comp-band--tokens" data-band="tokens">
+          <h4 id="spec-segmented-tokens">Tokens</h4>
+          <div class="comp-tokens" data-usage-tokens tabindex="0" role="group" aria-label="Segmented tokens">
+          <span class="comp-token" data-usage-token="--control-height-compact"><code>--control-height-compact</code><b data-token-value>—</b></span>
+          <span class="comp-token" data-usage-token="--ds-accent"><code>--ds-accent</code><b data-token-value>—</b></span>
+          <span class="comp-token" data-usage-token="--ds-control"><code>--ds-control</code><b data-token-value>—</b></span>
+          <span class="comp-token" data-usage-token="--ds-ink"><code>--ds-ink</code><b data-token-value>—</b></span>
+          <span class="comp-token" data-usage-token="--ds-on-accent"><code>--ds-on-accent</code><b data-token-value>—</b></span>
+          <span class="comp-token" data-usage-token="--ds-rule"><code>--ds-rule</code><b data-token-value>—</b></span>
+          <span class="comp-token" data-usage-token="--ds-surface-alt"><code>--ds-surface-alt</code><b data-token-value>—</b></span>
+          <span class="comp-token" data-usage-token="--focus-color"><code>--focus-color</code><b data-token-value>—</b></span>
+          <code class="comp-classes">.ds-segmented · __seg [aria-pressed] · [data-size] small|xs · [data-tone] accent|neutral · [data-state]</code>
+          </div>
+        </div>
+        <footer class="comp-foot" data-band="footer">
+          <a class="comp-source" href="components.css?v=2.2.0">components.css <span data-usage-source>§—</span></a>
         </footer>
       </article>
 
@@ -2431,7 +2644,7 @@ footer code{color:var(--g-ink)}
 
 <!-- the component behaviours; the gallery opts out of auto-init (data-ds-manual)
      so the static specimens are never rewritten by Overlay/Tabs/MenuButton -->
-<script src="components.js"></script>
+<script src="components.js?v=2.2.0"></script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -2501,7 +2714,10 @@ footer code{color:var(--g-ink)}
      Both numbers are counted from the rendered DOM, so the caption cannot
      claim a block or a state the markup does not carry. */
   function paintSpecimenCounts() {
-    var blocks = document.querySelectorAll('[data-specimen]').length;
+    /* the block total is the VISIBLE count: the family filter hides articles
+       with [hidden], and load/ds:recount repaint after a filter pass, so a
+       whole-panel recount must not clobber the filtered number back to 21 */
+    var blocks = document.querySelectorAll('[data-specimen]:not([hidden])').length;
     var themes = document.querySelectorAll('[data-specimen] [data-ds-theme]').length;
     var states = document.querySelectorAll('[data-specimen] [data-state]').length;
     [['.js-block-count', blocks], ['.js-theme-count', themes], ['.js-state-count', states]]
@@ -2878,21 +3094,40 @@ footer code{color:var(--g-ink)}
   var ticking = false;
 
   /* the drawer starts hidden on a phone, but its items are still the live
-     section list — bind them anyway so the open drawer marks the current row */
+     section list — bind them anyway so the open drawer marks the current row.
+     The specimens rail is pruned per family (inline display:none): hidden
+     links and [hidden] cards are skipped so the spy only tracks the active
+     family. */
+  function spyVisible(it) {
+    if (!it || !it.link || !it.target) return false;
+    if (it.link.style && it.link.style.display === 'none') return false;
+    if (it.target.hasAttribute('hidden')) return false;
+    if (!it.target.getClientRects().length) return false;
+    return true;
+  }
   function bindSpy() {
     spyItems = [];
     var nav = navFor(activePanelId());
     var railList = nav ? nav.querySelector('[data-rail-list]') : null;
     if (!railList) return;
+    /* a filter pass hides links the last bind marked — clear every mark
+       first so a hidden link can never keep a stale aria-current */
     Array.prototype.forEach.call(railList.querySelectorAll('.ds-rail__item'), function (link) {
+      link.removeAttribute('aria-current');
+    });
+    Array.prototype.forEach.call(railList.querySelectorAll('.ds-rail__item'), function (link) {
+      if (link.style && link.style.display === 'none') return;
       var href = link.getAttribute('href') || '';
       var target = href.charAt(0) === '#' ? document.getElementById(href.slice(1)) : null;
-      if (target) spyItems.push({ link: link, target: target });
+      if (!target || target.hasAttribute('hidden')) return;
+      spyItems.push({ link: link, target: target });
     });
   }
 
   function spy() {
     ticking = false;
+    /* drop any item hidden by a filter pass since the last bind */
+    spyItems = spyItems.filter(spyVisible);
     if (!spyItems.length) return;
     var line = window.innerHeight * 0.3;
     var current = spyItems[0].target;
@@ -2907,6 +3142,7 @@ footer code{color:var(--g-ink)}
       if (it.target === current) it.link.setAttribute('aria-current', 'page');
       else it.link.removeAttribute('aria-current');
     });
+    try { if (window.DS && DS.railDot) DS.railDot.sync(); } catch (err) { /* no-op */ }
   }
 
   function requestSpy() {
@@ -2919,6 +3155,10 @@ footer code{color:var(--g-ink)}
      when the panel has no nav), then the drawer re-syncs so it keeps its
      hidden/inert state and the toggle keeps its aria-expanded. */
   function paintPanel(id) {
+    /* the sticky secondary pill row filters Components only: it reads while
+       the Components panel is active and stays out of the bar elsewhere */
+    var subtabs = document.getElementById('spec-subtabs');
+    if (subtabs) subtabs.hidden = id !== 'specimens';
     bindDrawer(id);
     bindSpy();
     requestSpy();
@@ -3034,9 +3274,12 @@ footer code{color:var(--g-ink)}
     }, { passive: true });
   })();
 
-  /* per-component theme pills: one theme at a time. DS.tabs owns the roving
-     tabindex, the aria-controls panels and the arrow keys; without
-     components.js every theme stays visible, stacked, so nothing is lost. */
+  /* per-component theme switchers: the real segmented control styled as a
+     tablist (role=tablist on .ds-segmented, role=tab on each
+     .ds-segmented__seg). DS.tabs owns the roving tabindex, the
+     aria-controls panels and the arrow keys — it queries [role=tab], so
+     the segmented class needs no special wiring; without components.js
+     every theme stays visible, stacked, so nothing is lost. */
   if (window.DS && typeof DS.tabs === 'function') {
     Array.prototype.forEach.call(document.querySelectorAll('.comp-theme-tabs'), function (root) {
       try { DS.tabs(root); } catch (err) { /* no-op */ }
@@ -3084,6 +3327,13 @@ footer code{color:var(--g-ink)}
   window.addEventListener('hashchange', function () { routeFromHash(true); });
   window.addEventListener('popstate', function () { routeFromHash(true); });
   window.addEventListener('scroll', requestSpy, { passive: true });
+  /* a pill switch prunes the specimens rail + cards: rebind the spy to the
+     visible family and re-mark, so pills+rail+content stay synced */
+  document.addEventListener('ds:specfilter', function () {
+    if (activePanelId() !== 'specimens') return;
+    bindSpy();
+    requestSpy();
+  });
 
   /* above the drawer breakpoint the panel rail must be a static column: the
      gallery's CSS pins it into the first grid cell (gallery-pitch.css), but
@@ -3136,6 +3386,24 @@ footer code{color:var(--g-ink)}
       void btn.offsetWidth;
       btn.classList.add('is-play');
       setTimeout(function () { btn.classList.remove('is-play'); }, 700);
+    });
+  });
+
+  /* segmented specimen: exclusive single-select — click (native keyboard
+     activation fires click on a button) sets aria-pressed on the chosen
+     segment and clears its siblings in the same .ds-segmented group.
+     Theme switchers are tablists styled as segmented, not plain groups,
+     so they are excluded here — DS.tabs above owns their selection via
+     aria-selected. Disabled segments are ignored; [data-state] demo hooks
+     are untouched, so the forced hover/focus cells keep their styling. */
+  Array.prototype.forEach.call(document.querySelectorAll('#spec-segmented .ds-segmented:not(.comp-theme-tabs)'), function (group) {
+    group.addEventListener('click', function (ev) {
+      var seg = ev.target && ev.target.closest ? ev.target.closest('.ds-segmented__seg') : null;
+      if (!seg || !group.contains(seg)) return;
+      if (seg.disabled) return;
+      Array.prototype.forEach.call(group.querySelectorAll('.ds-segmented__seg'), function (s) {
+        s.setAttribute('aria-pressed', s === seg ? 'true' : 'false');
+      });
     });
   });
 })();

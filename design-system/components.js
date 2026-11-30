@@ -4,7 +4,7 @@
    Dependency-free IIFE. No build step, no framework, no globals except
    `window.DS`. Load with a plain <script src> (no type="module"):
 
-       <script src="design-system/components.js" defer></script>
+       <script src="design-system/components.js?v=2.2.0" defer></script>
        <script>DS.init()</script>
 
    Every module is declarative-first: mark up with the documented attributes
@@ -43,7 +43,8 @@
 
   /* 2.1.0 adds DS.nav (the media-aware rail drawer); everything in 2.0.0 is
      unchanged, so a page that never opts in behaves exactly as before. */
-  var VERSION = '2.1.0';
+  /* 2.2.0 adds the rail-dot mover (self-booting; pages are data-ds-manual). */
+  var VERSION = '2.2.0';
 
   /* ---------------------------------------------------------------- tokens */
   /* Durations are read from CSS so the design layer owns the number. The
@@ -1378,6 +1379,341 @@
     return Promise.resolve(settle(legacyCopy(value)));
   }
 
+  /* ============================================================ RAIL DOT ===
+     One moving dot per vertical rail. Split by contract: CSS owns the
+     `.ds-rail__dot` paint (size, ink, the transition on transform — and the
+     prefers-reduced-motion jump, which needs no JS: with no transition the
+     transform write below lands instantly); this module owns behaviour:
+       · ensure: every nav.ds-rail / .toc / .ds-tabsub__nav gets exactly one
+         <span class="ds-rail__dot" aria-hidden="true">, appended once
+       · moveDot(nav): centre the dot on the rail's live item —
+         nav.querySelector([aria-current],[aria-selected]) — via viewport
+         rects (item-centre minus rail-top, never offsetTop: offsetTop is
+         measured against the offsetParent, so any positioned wrapper
+         between item and rail would shift the dot), written as a
+         transform so the CSS transition glides it from the old item to
+         the new one
+       · triggers, all rAF-throttled through schedule(): rail-link click,
+         scrollspy re-marks (caught as aria mutations), ds:specfilter /
+         ds:tabchange (pill + panel switches), ds:navopen (drawer open),
+         hashchange, resize, load/fonts (layout settle) and
+         DOMContentLoaded
+     Self-booting: the wiki/pitch/gallery pages all carry data-ds-manual,
+     so this cannot ride DS.init(). Idempotent, dependency-free. The dot is
+     a child of the rail, so pill pruning (display:none links are skipped
+     when resolving the live item) and drawer mode (fixed panel, hidden
+     rail hides the dot) keep working with no special cases.
+     ======================================================================= */
+  var RAILDOT_SELECTOR = 'nav.ds-rail, .toc, .ds-tabsub__nav';
+  var raildotQueued = false;
+
+  function raildotCurrent(nav) {
+    var items = nav.querySelectorAll('[aria-current="page"],[aria-current="true"],[aria-selected="true"]');
+    for (var i = 0; i < items.length; i += 1) {
+      var it = items[i];
+      if (it.style && it.style.display === 'none') continue;
+      if (it.hasAttribute('hidden')) continue;
+      if (!it.getClientRects().length) continue;
+      return it;
+    }
+    return null;
+  }
+
+  function ensureRailDot(nav) {
+    if (!isEl(nav)) return null;
+    var dot = null;
+    var kids = nav.children;
+    for (var i = 0; i < kids.length; i += 1) {
+      if (kids[i].classList && kids[i].classList.contains('ds-rail__dot')) { dot = kids[i]; break; }
+    }
+    if (!dot) {
+      dot = document.createElement('span');
+      dot.className = 'ds-rail__dot';
+      dot.setAttribute('aria-hidden', 'true');
+      nav.appendChild(dot);
+    }
+    /* Structural anchors only — paint stays in CSS. Absolute keeps the dot
+       out of the flex flow (and clear of :first-child/:last-child layout
+       rules); top:0 is the origin moveRailDot measures from. */
+    if (dot.style.position !== 'absolute') dot.style.position = 'absolute';
+    if (!dot.style.top) dot.style.top = '0px';
+    if (dot.style.pointerEvents !== 'none') dot.style.pointerEvents = 'none';
+    /* offsetTop is measured against the offsetParent: a static rail would
+       hand the dot a farther ancestor, so pin the rail itself. */
+    try {
+      if (window.getComputedStyle(nav).position === 'static') nav.style.position = 'relative';
+    } catch (err) { /* no-op */ }
+    return dot;
+  }
+
+  function moveRailDot(nav) {
+    if (!isEl(nav)) return;
+    var dot = ensureRailDot(nav);
+    if (!dot) return;
+    var active = raildotCurrent(nav);
+    if (!active || !nav.getClientRects().length) {
+      dot.style.opacity = '0';
+      return;
+    }
+    dot.style.opacity = '1';
+    /* Rect-anchored, never offsetTop: offsetTop is measured against the
+       item's offsetParent, which need not be the rail — any positioned
+       wrapper between the two (a list or group a reshape pins) silently
+       shifts the dot off the active item. Viewport rects have no such
+       frame: item-centre minus rail-top is exact in every offsetParent
+       chain, plus the rail's own scrollTop so the dot stays glued when the
+       rail scrolls internally, minus clientTop so the rail's own hairline
+       does not cost a pixel. */
+    var nr = nav.getBoundingClientRect();
+    var ar = active.getBoundingClientRect();
+    var y = (ar.top + ar.height / 2) - nr.top - (nav.clientTop || 0) + (nav.scrollTop || 0);
+    dot.style.transform = 'translateY(' + y + 'px) translateY(-50%)';
+  }
+
+  function moveAllRailDots() {
+    var navs = document.querySelectorAll(RAILDOT_SELECTOR);
+    for (var i = 0; i < navs.length; i += 1) {
+      try { moveRailDot(navs[i]); } catch (err) { /* one bad rail never stops the rest */ }
+    }
+  }
+
+  function scheduleRailDots() {
+    if (raildotQueued) return;
+    raildotQueued = true;
+    var done = false;
+    function run() {
+      if (done) return;
+      done = true;
+      raildotQueued = false;
+      moveAllRailDots();
+    }
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    /* Safety net: rAF never fires while the page is hidden (background tab,
+       stalled frame), which would park every pending move forever. The flag
+       keeps the coalescing — whichever fires first wins, the other no-ops. */
+    window.setTimeout(run, 100);
+  }
+
+  function bootRailDots() {
+    moveAllRailDots();
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest(RAILDOT_SELECTOR)) scheduleRailDots();
+    });
+    document.addEventListener('ds:specfilter', scheduleRailDots);
+    document.addEventListener('ds:tabchange', scheduleRailDots);
+    /* the drawer is a listed trigger, not an incidental one: opening it
+       re-lays the rail out, so re-measure on the open event itself rather
+       than leaning on the hidden-attribute mutation arriving first. */
+    document.addEventListener('ds:navopen', scheduleRailDots);
+    window.addEventListener('hashchange', scheduleRailDots);
+    window.addEventListener('resize', scheduleRailDots, { passive: true });
+    window.addEventListener('load', scheduleRailDots);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleRailDots, function () { /* no-op */ });
+    }
+    if (window.MutationObserver) {
+      var mo = new window.MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i += 1) {
+          var target = muts[i].target;
+          if (!target || !target.closest) continue;
+          /* the dot's own writes must not re-trigger the mover */
+          if (target.closest('.ds-rail__dot')) continue;
+          if (target.closest(RAILDOT_SELECTOR)) { scheduleRailDots(); return; }
+        }
+      });
+      mo.observe(document.documentElement, {
+        subtree: true, childList: true, attributes: true,
+        attributeFilter: ['aria-current', 'aria-selected', 'style', 'hidden', 'class']
+      });
+    } else {
+      window.addEventListener('scroll', scheduleRailDots, { passive: true, capture: true });
+    }
+    document.addEventListener('DOMContentLoaded', moveAllRailDots, { once: true });
+  }
+
+  bootRailDots();
+
+  /* ===================================================== TAB MOVERS ===
+     Sliding current marks for horizontal tabs — the rail dot's contract
+     turned sideways. Three kinds, one engine; CSS owns paint (components.css
+     §5b, segmented paint gallery-local until it ships), this module owns
+     behaviour:
+       · ensure: every underline / pill tablist and every .ds-segmented gets
+         exactly one <span aria-hidden="true">, appended once
+       · move: seat the mark on the list's live tab — [aria-selected], or
+         [aria-pressed] for the pill filter row and toggles — via viewport
+         rects (item minus list-top/left, never offsetLeft: offsetLeft is
+         measured against the offsetParent, so any positioned wrapper
+         between item and list would shift the mark), plus the list's own
+         scroll (the underline row scrolls on x) so the mark stays glued,
+         written as transform + explicit size so the CSS transition glides
+         it from the old tab to the new one
+       · triggers, all rAF-throttled through schedule(): tab clicks,
+         ds:tabchange / ds:specfilter (panel + filter switches), ds:navopen,
+         hashchange, resize, load/fonts (layout settle) and
+         DOMContentLoaded
+     Self-booting and idempotent like the dot. An unpainted mover (a
+     .ds-segmented on a page without the gallery paint) is an invisible
+     span, so other surfaces are safe. Reduced motion needs no JS: with no
+     transition the writes below land instantly.
+     ======================================================================= */
+  var TABMOVER_KINDS = [
+    { list: '.ds-tabs[data-variant="underline"]', mover: 'ds-tabs__ink', flag: 'has-ink',
+      live: '[aria-selected="true"]', size: 'w' },
+    { list: '.ds-tabs[data-variant="pill"]', mover: 'ds-tabs__fill', flag: 'has-fill',
+      live: '[aria-selected="true"],[aria-pressed="true"]', size: 'wh' },
+    { list: '.ds-segmented', mover: 'ds-segmented__thumb', flag: 'has-thumb',
+      live: '[aria-selected="true"],[aria-pressed="true"]', size: 'wh' }
+  ];
+  var TABMOVER_LISTS = '.ds-tabs[data-variant="underline"],.ds-tabs[data-variant="pill"],.ds-segmented';
+  var TABMOVER_SPANS = '.ds-tabs__ink,.ds-tabs__fill,.ds-segmented__thumb';
+  var tabmoverQueued = false;
+
+  function tabmoverLive(list, sel) {
+    var items = null;
+    try { items = list.querySelectorAll(sel); } catch (err) { return null; }
+    for (var i = 0; i < items.length; i += 1) {
+      var it = items[i];
+      if (it.style && it.style.display === 'none') continue;
+      if (it.hasAttribute('hidden')) continue;
+      if (!it.getClientRects().length) continue;
+      return it;
+    }
+    return null;
+  }
+
+  function ensureTabMover(list, kind) {
+    if (!isEl(list)) return null;
+    var mover = null;
+    var kids = list.children;
+    for (var i = 0; i < kids.length; i += 1) {
+      if (kids[i].classList && kids[i].classList.contains(kind.mover)) { mover = kids[i]; break; }
+    }
+    if (!mover) {
+      mover = document.createElement('span');
+      mover.className = kind.mover;
+      mover.setAttribute('aria-hidden', 'true');
+      list.appendChild(mover);
+    }
+    if (!list.classList.contains(kind.flag)) list.classList.add(kind.flag);
+    /* Structural anchors only — paint stays in CSS. Absolute keeps the mark
+       out of the flex flow (and clear of :first-child/:last-child layout
+       rules); left 0 is the inline origin the mover measures from. The
+       underline ink anchors to the list's block-end (CSS bottom:0), so it
+       must never also pin top — an over-constrained top wins and the mark
+       would jump to the row's top edge. */
+    if (mover.style.position !== 'absolute') mover.style.position = 'absolute';
+    if (kind.size === 'w') { mover.style.top = 'auto'; }
+    else if (!mover.style.top) mover.style.top = '0px';
+    if (!mover.style.left) mover.style.left = '0px';
+    if (mover.style.pointerEvents !== 'none') mover.style.pointerEvents = 'none';
+    /* offsetLeft is measured against the offsetParent: a static list would
+       hand the mark a farther ancestor, so pin the list itself. */
+    try {
+      if (window.getComputedStyle(list).position === 'static') list.style.position = 'relative';
+    } catch (err) { /* no-op */ }
+    return mover;
+  }
+
+  function moveTabMover(list, kind) {
+    if (!isEl(list)) return;
+    var mover = ensureTabMover(list, kind);
+    if (!mover) return;
+    var active = tabmoverLive(list, kind.live);
+    if (!active || !list.getClientRects().length) {
+      mover.style.opacity = '0';
+      return;
+    }
+    mover.style.opacity = '1';
+    var nr = list.getBoundingClientRect();
+    var ar = active.getBoundingClientRect();
+    var x = (ar.left - nr.left) + (list.scrollLeft || 0);
+    if (kind.size === 'w') {
+      mover.style.transform = 'translateX(' + x + 'px)';
+      mover.style.width = ar.width + 'px';
+      return;
+    }
+    var y = (ar.top - nr.top) + (list.scrollTop || 0);
+    mover.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    mover.style.width = ar.width + 'px';
+    mover.style.height = ar.height + 'px';
+  }
+
+  function moveAllTabMovers() {
+    for (var k = 0; k < TABMOVER_KINDS.length; k += 1) {
+      var kind = TABMOVER_KINDS[k];
+      var lists = document.querySelectorAll(kind.list);
+      for (var i = 0; i < lists.length; i += 1) {
+        try { moveTabMover(lists[i], kind); } catch (err) { /* one bad list never stops the rest */ }
+      }
+    }
+  }
+
+  function scheduleTabMovers() {
+    if (tabmoverQueued) return;
+    tabmoverQueued = true;
+    var done = false;
+    function run() {
+      if (done) return;
+      done = true;
+      tabmoverQueued = false;
+      moveAllTabMovers();
+    }
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    /* Safety net: rAF never fires while the page is hidden (background tab,
+       stalled frame), which would park every pending move forever. The flag
+       keeps the coalescing — whichever fires first wins, the other no-ops. */
+    window.setTimeout(run, 100);
+  }
+
+  function bootTabMovers() {
+    moveAllTabMovers();
+    /* the underline row scrolls on x (phone overflow, keyboard-driven
+       scrollIntoView): a list scroll moves every item rect without firing
+       any observed mutation, so track it directly — schedule() coalesces
+       the burst and the rAF write glues the mark back each frame. */
+    try {
+      var watched = document.querySelectorAll(TABMOVER_LISTS);
+      for (var w = 0; w < watched.length; w += 1) {
+        watched[w].addEventListener('scroll', scheduleTabMovers, { passive: true });
+      }
+    } catch (err) { /* no-op */ }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest(TABMOVER_LISTS)) scheduleTabMovers();
+    });
+    document.addEventListener('ds:specfilter', scheduleTabMovers);
+    document.addEventListener('ds:tabchange', scheduleTabMovers);
+    document.addEventListener('ds:navopen', scheduleTabMovers);
+    window.addEventListener('hashchange', scheduleTabMovers);
+    window.addEventListener('resize', scheduleTabMovers, { passive: true });
+    window.addEventListener('load', scheduleTabMovers);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleTabMovers, function () { /* no-op */ });
+    }
+    if (window.MutationObserver) {
+      var mo = new window.MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i += 1) {
+          var target = muts[i].target;
+          if (!target || !target.closest) continue;
+          /* the movers' own writes must not re-trigger the engine */
+          if (target.closest(TABMOVER_SPANS)) continue;
+          if (target.closest(TABMOVER_LISTS)) { scheduleTabMovers(); return; }
+        }
+      });
+      mo.observe(document.documentElement, {
+        subtree: true, childList: true, attributes: true,
+        attributeFilter: ['aria-current', 'aria-selected', 'aria-pressed', 'style', 'hidden', 'class']
+      });
+    } else {
+      window.addEventListener('scroll', scheduleTabMovers, { passive: true, capture: true });
+    }
+    document.addEventListener('DOMContentLoaded', moveAllTabMovers, { once: true });
+  }
+
+  bootTabMovers();
+
   /* ================================================================ INIT ==== */
   function ready(el) {
     return isEl(el) && el.hasAttribute('data-ds-ready');
@@ -1536,6 +1872,7 @@
     },
     announce: announce,
     copy: copy,
+    railDot: { sync: scheduleRailDots, move: moveRailDot, all: moveAllRailDots },
     focusPreserve: focusPreserve,
     prefersReducedMotion: reducedMotion,
     focusables: focusables,
